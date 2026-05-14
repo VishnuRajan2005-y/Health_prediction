@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="profile-wrapper">
+        <div class="profile-actions">
+            <button id="profileToggle" class="profile-icon" data-profile-toggle="1" title="Open profile menu" type="button">
+                {{ (user_name.strip()[:1])|upper if user_name and user_name.strip() else '' }}
+            </button>
+        </div>
+        <div id="profileMenu" class="profile-menu">
+            <div class="profile-title">Profile</div>
+            <div><strong>Name:</strong> {{ user_name }}</div>
+            <div><strong>Phone:</strong> {{ user_phone }}</div>
+            <div><strong>Gmail:</strong> {{ user_email }}</div>
+            <div class="profile-settings">
+                <div class="profile-settings-title">Settings</div>
+                <div class="profile-links profile-links-inline">
+                    <a href="/set_language/en">English</a>
+                </div>
+            </div>
+            <div class="profile-links">
+                <a href="/edit_profile">Profile</a>
+                <a href="/settings">Settings</a>
+                <a href="/logout">Logout</a>
+            </div>
+        </div>
+    </div>
+    <div class="container">
+    <h1>SAFEPULSE</h1>
+    <p>Enter your health data to get prediction</p>
+    <form action="/predict" method="POST">
+        <p>
+            <label>Age:</label><br>
+            <input type="number" name="age" required title="Enter your age" placeholder="Enter your age">
+        </p>
+
+        <p>
+            <label>Gender:</label><br>
+            <select name="gender" required title="Select your gender">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+        </p>
+
+        <p>
+            <label>BMI:</label><br>
+            <input type="number" step="0.1" name="bmi" required title="Enter your BMI">
+        </p>
+
+        <p>
+            <label>Blood Pressure:</label><br>
+            <input type="number" name="bp" required title="Enter your Blood Pressure">
+        </p>
+
+        <p>
+            <label>Glucose Level:</label><br>
+            <input type="number" name="glucose" required title="Enter your glucose level">
+        </p>
+
+        <p>
+            <label>Smoking Status:</label><br>
+            <select name="smoking" required title="Select your smoking habit">
+                <option value="Current">Current</option>
+                <option value="Former">Former</option>
+                <option value="Never">Never</option>
+            </select>
+        </p>
+
+        <p>
+            <label>Physical Activity:</label><br>
+            <select name="activity" required title="Select your physical activity level">
+                <option value="Low">Low</option>
+                <option value="Moderate">Moderate</option>
+                <option value="High">High</option>
+            </select>
+        </p>
+
+        <p>
+            <label>Alcohol Intake:</label><br>
+            <select name="alcohol" required title="Select your alcohol intake">
+                <option value="Regular">Regular</option>
+                <option value="Occasional">Occasional</option>
+                <option value="Never">Never</option>
+            </select>
+        </p>
+
+        <p>
+            <button type="submit" title="Submit your health data for prediction">Submit</button>
+        </p>
+    </form>
+    <p>
+        <a class="emergency-button" href="tel:112" title="Call emergency services now">Call Emergency (112)</a>
+    </p>
+    </div>
+
+    <footer class="footer">
+        <p>(c) SafePulse</p>
+    </footer>
+
+</body>
+<script>
+    const profileToggles = document.querySelectorAll("[data-profile-toggle]");
+    const profileMenu = document.getElementById("profileMenu");
+
+        function positionProfileMenu() {
+            if (!profileMenu) return;
+            const toggle = document.querySelector('[data-profile-toggle]');
+            if (!toggle) return;
+            const rect = toggle.getBoundingClientRect();
+            const menuRect = profileMenu.getBoundingClientRect();
+            let top = rect.bottom + 8;
+            let left = rect.right - menuRect.width;
+            if (left < 8) left = 8;
+            if (left + menuRect.width > window.innerWidth - 8) left = window.innerWidth - menuRect.width - 8;
+            if (top + menuRect.height > window.innerHeight - 8) top = window.innerHeight - menuRect.height - 8;
+            if (top < 8) top = 8;
+            profileMenu.style.position = 'fixed';
+            profileMenu.style.top = `${top}px`;
+            profileMenu.style.left = `${left}px`;
+        }
+
+    profileToggles.forEach((btn) => {
+        btn.addEventListener("click", function () {
+            profileMenu.classList.toggle("open");
+                if (profileMenu.classList.contains("open")) {
+                    positionProfileMenu();
+                }
+        });
+    });
+
+    window.addEventListener("resize", function () {
+            if (profileMenu && profileMenu.classList.contains("open")) {
+                positionProfileMenu();
+            }
+        });
+
+        document.addEventListener("click", function (event) {
+        if (!event.target.closest(".profile-wrapper")) {
+            profileMenu.classList.remove("open");
+        }
+    });
+</script>
+</html>
+
+
+

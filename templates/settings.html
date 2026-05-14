@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="hospital-app" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top app">
+            <div class="portal-brand">
+    <div class="portal-logo">
+        <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+    </div>
+    <div class="portal-title">
+        <span class="portal-name">SafePulse</span>
+        <span class="portal-tagline">Advanced Health Risk Intelligence Portal</span>
+    </div>
+</div>
+            <div class="profile-wrapper">
+                <div class="profile-actions">
+                    <button id="profileToggle" class="profile-icon" data-profile-toggle="1" title="Open profile menu" type="button">
+                        {{ (user_name.strip()[:1])|upper if user_name and user_name.strip() else '' }}
+                    </button>
+                </div>
+                <div id="profileMenu" class="profile-menu">
+                    <div class="profile-title">Profile</div>
+                    <div><strong>Name:</strong> {{ user_name }}</div>
+                    <div><strong>Phone:</strong> {{ user_phone }}</div>
+                    <div><strong>Gmail:</strong> {{ user_email }}</div>
+                    <div class="profile-links">
+                        <a href="/edit_profile">Profile</a>
+                        <a href="/settings">Settings</a>
+                        <a href="/logout">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="portal-nav">
+            <a class="portal-link" href="/home">Home</a>
+            <a class="portal-link" href="/predict_form">Health Assessment</a>
+            <a class="portal-link" href="/history">My Reports</a>
+            <a class="portal-link" href="/edit_profile">My Account</a>
+        </nav>
+
+        <main class="portal-main">
+            <div class="portal-card profile-card">
+                <div class="portal-card-header">
+                    <span class="portal-eyebrow">Settings</span>
+                    <h1>Settings</h1>
+                    <p>Pick a tab to manage appearance, text size, or notifications.</p>
+                </div>
+
+                {% if success %}
+                <p class="success">{{ success }}</p>
+                {% endif %}
+                {% if error %}
+                <p class="error">{{ error }}</p>
+                {% endif %}
+
+                <form method="POST" class="profile-form">
+                    <div class="settings-panel active">
+                        <div class="profile-settings-title">Appearance</div>
+                        <p class="settings-help">Theme and text size live under appearance.</p>
+                        <div class="contact-grid">
+                            <div>
+                                <label class="contact-label" for="theme">Theme</label>
+                            <select id="theme" class="contact-input" name="theme">
+                                <option value="light" {% if (current_theme or 'light') == 'light' %}selected{% endif %}>Light (Default)</option>
+                                <option value="dark" {% if (current_theme or 'light') == 'dark' %}selected{% endif %}>Dark Mode</option>
+                                <option value="calm" {% if (current_theme or 'light') == 'calm' %}selected{% endif %}>Calm Green</option>
+                                <option value="cinema" {% if (current_theme or 'light') == 'cinema' %}selected{% endif %}>Cinematic Dark</option>
+                            </select>
+                            </div>
+                            <div>
+                                <label class="contact-label" for="text_size">Text Size</label>
+                                <select id="text_size" class="contact-input" name="text_size">
+                                    <option value="sm" {% if (current_text_size or 'md') == 'sm' %}selected{% endif %}>Small</option>
+                                    <option value="md" {% if (current_text_size or 'md') == 'md' %}selected{% endif %}>Default</option>
+                                    <option value="lg" {% if (current_text_size or 'md') == 'lg' %}selected{% endif %}>Large</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-divider"></div>
+                    <div class="settings-panel active">
+                        <div class="profile-settings-title">Notifications</div>
+                        <p class="settings-help">Turn notifications on or off, and choose your reminder time.</p>
+                        <div class="contact-grid">
+                            <label class="remember-row">
+                                <input type="checkbox" name="notify_daily" value="1" {% if notify_settings and notify_settings.daily %}checked{% endif %}>
+                                Daily reminder
+                            </label>
+                            <label class="remember-row">
+                                <input type="checkbox" name="notify_weekly" value="1" {% if notify_settings and notify_settings.weekly %}checked{% endif %}>
+                                Weekly report
+                            </label>
+                            <label class="remember-row">
+                                <input type="checkbox" name="notify_tips" value="1" {% if notify_settings and notify_settings.tips %}checked{% endif %}>
+                                Health tips
+                            </label>
+                            <div>
+                                <label class="contact-label" for="notify_daily_time">Daily reminder time</label>
+                                <input id="notify_daily_time" class="contact-input" type="time" name="notify_daily_time" value="{{ notify_settings.daily_time if notify_settings else '08:00' }}">
+                                <small class="input-help">Leave default or choose your preferred time.</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-actions-row">
+                        <button class="portal-submit" type="submit">Save Settings</button>
+                        <a class="profile-secondary-link" href="/edit_profile">Back to Profile</a>
+                    </div>
+                </form>
+
+                <div class="profile-divider"></div>
+                <div class="settings-panel active delete-zone">
+                    <div class="profile-settings-title">Account Actions</div>
+                    <p class="settings-help">Delete your SafePulse account permanently. This removes your profile, prediction history, snapshots, emergency contacts, and care plan tasks.</p>
+                    <button class="danger-trigger" id="deleteAccountBtn" type="button">Delete Account</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <p>(c) SafePulse</p>
+    </footer>
+
+    <script>
+        const profileToggles = document.querySelectorAll("[data-profile-toggle]");
+        const profileMenu = document.getElementById("profileMenu");
+
+        function positionProfileMenu() {
+            if (!profileMenu) return;
+            const toggle = document.querySelector('[data-profile-toggle]');
+            if (!toggle) return;
+            const rect = toggle.getBoundingClientRect();
+            const menuRect = profileMenu.getBoundingClientRect();
+            let top = rect.bottom + 8;
+            let left = rect.right - menuRect.width;
+            if (left < 8) left = 8;
+            if (left + menuRect.width > window.innerWidth - 8) left = window.innerWidth - menuRect.width - 8;
+            if (top + menuRect.height > window.innerHeight - 8) top = window.innerHeight - menuRect.height - 8;
+            if (top < 8) top = 8;
+            profileMenu.style.position = 'fixed';
+            profileMenu.style.top = `${top}px`;
+            profileMenu.style.left = `${left}px`;
+        }
+
+        profileToggles.forEach((btn) => {
+            btn.addEventListener("click", function () {
+                profileMenu.classList.toggle("open");
+                if (profileMenu.classList.contains("open")) {
+                    positionProfileMenu();
+                }
+            });
+        });
+
+        window.addEventListener("resize", function () {
+            if (profileMenu && profileMenu.classList.contains("open")) {
+                positionProfileMenu();
+            }
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!event.target.closest(".profile-wrapper")) {
+                profileMenu.classList.remove("open");
+            }
+        });
+
+        // Tabs removed: sections are now visible by default.
+
+        function _getDeleteModalEls() {
+            const modal = document.getElementById("deleteAccountModal");
+            return {
+                modal,
+                email: document.getElementById("deleteConfirmEmail"),
+                phrase: document.getElementById("deleteConfirmPhrase"),
+            };
+        }
+
+        function openDeleteModal() {
+            const { modal, email } = _getDeleteModalEls();
+            if (!modal) return;
+            modal.classList.add("open");
+            modal.setAttribute("aria-hidden", "false");
+            setTimeout(() => {
+                if (email) email.focus();
+            }, 0);
+        }
+
+        function closeDeleteModal() {
+            const { modal, email, phrase } = _getDeleteModalEls();
+            if (!modal) return;
+            modal.classList.remove("open");
+            modal.setAttribute("aria-hidden", "true");
+            if (email) email.value = "";
+            if (phrase) phrase.value = "";
+        }
+
+        // Delegated handlers: modal HTML is defined after this script block.
+        document.addEventListener("click", (e) => {
+            const openBtn = e.target && e.target.closest ? e.target.closest("#deleteAccountBtn") : null;
+            if (openBtn) {
+                openDeleteModal();
+                return;
+            }
+            const cancelBtn = e.target && e.target.closest ? e.target.closest("#deleteAccountCancel") : null;
+            if (cancelBtn) {
+                closeDeleteModal();
+                return;
+            }
+        });
+
+        document.addEventListener("click", (e) => {
+            const modal = document.getElementById("deleteAccountModal");
+            if (!modal) return;
+            if (e.target === modal) closeDeleteModal();
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key !== "Escape") return;
+            const modal = document.getElementById("deleteAccountModal");
+            if (modal && modal.classList.contains("open")) closeDeleteModal();
+        });
+
+        // Confirmation: bind to the submit button click (more reliable than submit events)
+        // and only after HTML validation passes.
+        document.addEventListener("click", (e) => {
+            const btn = e.target && e.target.closest ? e.target.closest("#deleteAccountSubmit") : null;
+            if (!btn) return;
+            const form = document.getElementById("deleteAccountForm");
+            if (!form) return;
+            if (typeof form.reportValidity === "function" && !form.reportValidity()) return;
+            const ok = confirm("Delete your account permanently? This cannot be undone.");
+            if (!ok) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+
+        // Backup: also guard the submit event in case submission happens by keyboard.
+        document.addEventListener("submit", (e) => {
+            const target = e.target;
+            if (!target || target.id !== "deleteAccountForm") return;
+            const ok = confirm("Delete your account permanently? This cannot be undone.");
+            if (!ok) e.preventDefault();
+        }, true);
+    </script>
+
+    <div class="care-modal" id="deleteAccountModal" aria-hidden="true">
+        <div class="care-modal-card delete-zone-card">
+            <h3>Delete Account</h3>
+            <p class="settings-help">This action is permanent. To confirm, enter your email and type <b>DELETE</b>.</p>
+            <form method="POST" action="/settings/delete_account" id="deleteAccountForm">
+                <div class="modal-field">
+                    <label class="modal-label" for="deleteConfirmEmail">Email</label>
+                    <input class="modal-input" id="deleteConfirmEmail" name="confirm_email" type="email" placeholder="you@email.com" required>
+                </div>
+                <div class="modal-field">
+                    <label class="modal-label" for="deleteConfirmPhrase">Type DELETE</label>
+                    <input class="modal-input" id="deleteConfirmPhrase" name="confirm_phrase" type="text" placeholder="DELETE" required>
+                </div>
+                <div class="modal-field">
+                    <label class="modal-label" for="deleteConfirmPassword">Password (optional)</label>
+                    <input class="modal-input" id="deleteConfirmPassword" name="password" type="password" placeholder="Password">
+                    <small class="input-help">If you set a password, enter it to reduce accidental deletions.</small>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="history-icon-btn" id="deleteAccountCancel">Cancel</button>
+                    <button type="submit" class="danger-submit" id="deleteAccountSubmit">Delete Permanently</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

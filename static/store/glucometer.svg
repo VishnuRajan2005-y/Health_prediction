@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Glucometer">
+  <rect x="32" y="16" width="56" height="88" rx="12" fill="#dbeafe" stroke="#1e3a8a" stroke-width="4"/>
+  <rect x="44" y="30" width="32" height="24" rx="4" fill="#0f172a"/>
+  <text x="60" y="46" text-anchor="middle" font-size="12" fill="#22c55e" font-family="Arial">98</text>
+  <rect x="52" y="62" width="16" height="26" rx="3" fill="#1e40af"/>
+  <circle cx="60" cy="93" r="4" fill="#1e3a8a"/>
+</svg>

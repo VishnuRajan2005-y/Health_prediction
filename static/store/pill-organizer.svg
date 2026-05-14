@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Pill organizer">
+  <rect x="16" y="28" width="88" height="64" rx="10" fill="#e5e7eb" stroke="#334155" stroke-width="4"/>
+  <line x1="38" y1="28" x2="38" y2="92" stroke="#94a3b8" stroke-width="3"/>
+  <line x1="60" y1="28" x2="60" y2="92" stroke="#94a3b8" stroke-width="3"/>
+  <line x1="82" y1="28" x2="82" y2="92" stroke="#94a3b8" stroke-width="3"/>
+  <text x="27" y="24" font-size="9" fill="#334155" font-family="Arial">MON</text>
+  <text x="49" y="24" font-size="9" fill="#334155" font-family="Arial">TUE</text>
+  <text x="71" y="24" font-size="9" fill="#334155" font-family="Arial">WED</text>
+</svg>

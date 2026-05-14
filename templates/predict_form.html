@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predict - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="hospital-app" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top app">
+            <div class="portal-brand">
+    <div class="portal-logo">
+        <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+    </div>
+    <div class="portal-title">
+        <span class="portal-name">SafePulse</span>
+        <span class="portal-tagline">Advanced Health Risk Intelligence Portal</span>
+    </div>
+</div>
+            {% if guest_mode %}
+            <div class="portal-actions">
+                <a class="portal-pill" href="/login">Sign In</a>
+                <a class="portal-pill primary" href="/register">Create Account</a>
+            </div>
+            {% else %}
+            <div class="profile-wrapper">
+                <div class="profile-actions">
+                    <button id="profileToggle" class="profile-icon" data-profile-toggle="1" title="Open profile menu" type="button">
+                        {{ (user_name.strip()[:1])|upper if user_name and user_name.strip() else '' }}
+                    </button>
+                </div>
+                <div id="profileMenu" class="profile-menu">
+                    <div class="profile-title">Profile</div>
+                    <div><strong>Name:</strong> {{ user_name }}</div>
+                    <div><strong>Phone:</strong> {{ user_phone }}</div>
+                    <div><strong>Gmail:</strong> {{ user_email }}</div>
+                    <div class="profile-settings">
+                        <div class="profile-settings-title">Settings</div>
+                        <div class="profile-links profile-links-inline">
+                            <a href="/set_language/en">English</a>
+                        </div>
+                    </div>
+                    <div class="profile-links">
+                        <a href="/edit_profile">Profile</a>
+                        <a href="/settings">Settings</a>
+                        <a href="/logout">Logout</a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </header>
+
+        {% if not guest_mode %}
+        <nav class="portal-nav">
+            <a class="portal-link" href="/home">Home</a>
+            <a class="portal-link active" href="/predict_form">Health Assessment</a>
+            <a class="portal-link" href="/history">My Reports</a>
+            <a class="portal-link" href="/edit_profile">My Account</a>
+        </nav>
+        {% endif %}
+
+        <main class="portal-main">
+            <div class="portal-card portal-card-wide">
+                <div class="container">
+        <h1>
+            
+                    <span class="brand-lockup">
+                    <img class="brand-logo" src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                    <span class="brand-name">SafePulse</span>
+            </span>
+        </h1>
+        <p class="auth-subtitle subheading-left">{{ tr("health_prediction_form") }}</p>
+        <p>{{ tr("enter_health_data") }}</p>
+        {% if error %}
+        <p class="error">{{ error }}</p>
+        {% endif %}
+        <form action="/predict" method="POST" id="predictForm" novalidate>
+            <p>
+                <label for="age">Age:</label><br>
+                <input id="age" type="number" name="age" required title="Enter your age" aria-label="Age" placeholder="Enter your age" value="{% if form_data and form_data.age is defined %}{{ form_data.age }}{% elif prefill_age %}{{ prefill_age }}{% endif %}">
+                <span class="field-error" id="ageError"></span>
+            </p>
+
+            <p>
+                <label for="gender">Gender:</label><br>
+                <select id="gender" name="gender" required title="Select your gender" aria-label="Gender">
+                    <option value="Male" {% if (form_data and form_data.gender == "Male") or (not form_data and prefill_gender == "Male") %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if (form_data and form_data.gender == "Female") or (not form_data and prefill_gender == "Female") %}selected{% endif %}>Female</option>
+                </select>
+            </p>
+
+            <p>
+                <label for="bmi">BMI:</label><br>
+                <input id="bmi" type="number" step="0.1" name="bmi" required title="{{ bmi_hint }}" aria-label="BMI" value="{% if form_data and form_data.bmi is defined %}{{ form_data.bmi }}{% elif prefill_bmi %}{{ prefill_bmi }}{% endif %}">
+                <small class="input-help">{{ bmi_hint }}</small>
+                <span class="field-error" id="bmiError"></span>
+            </p>
+
+            <p>
+                <label for="bp">Blood Pressure:</label><br>
+                <input id="bp" type="number" name="bp" required title="{{ bp_hint }}" aria-label="Blood Pressure" value="{{ form_data.bp if form_data else '' }}">
+                <small class="input-help">{{ bp_hint }}</small>
+                <span class="field-error" id="bpError"></span>
+            </p>
+
+            <p>
+                <label for="glucose">Glucose Level:</label><br>
+                <input id="glucose" type="number" name="glucose" required title="{{ glucose_hint }}" aria-label="Glucose Level" value="{{ form_data.glucose if form_data else '' }}">
+                <small class="input-help">{{ glucose_hint }}</small>
+                <span class="field-error" id="glucoseError"></span>
+            </p>
+
+            <p>
+                <label for="smoking">Smoking Status:</label><br>
+                <select id="smoking" name="smoking" required title="Select your smoking habit" aria-label="Smoking Status">
+                    <option value="Current" {% if form_data and form_data.smoking == "Current" %}selected{% endif %}>Current</option>
+                    <option value="Former" {% if form_data and form_data.smoking == "Former" %}selected{% endif %}>Former</option>
+                    <option value="Never" {% if form_data and form_data.smoking == "Never" %}selected{% endif %}>Never</option>
+                </select>
+            </p>
+
+            <p>
+                <label for="activity">Physical Activity:</label><br>
+                <select id="activity" name="activity" required title="Select your physical activity level" aria-label="Physical Activity">
+                    <option value="Low" {% if form_data and form_data.activity == "Low" %}selected{% endif %}>Low</option>
+                    <option value="Moderate" {% if form_data and form_data.activity == "Moderate" %}selected{% endif %}>Moderate</option>
+                    <option value="High" {% if form_data and form_data.activity == "High" %}selected{% endif %}>High</option>
+                </select>
+            </p>
+
+            <p>
+                <label for="alcohol">Alcohol Intake:</label><br>
+                <select id="alcohol" name="alcohol" required title="Select your alcohol intake" aria-label="Alcohol Intake">
+                    <option value="Regular" {% if form_data and form_data.alcohol == "Regular" %}selected{% endif %}>Regular</option>
+                    <option value="Occasional" {% if form_data and form_data.alcohol == "Occasional" %}selected{% endif %}>Occasional</option>
+                    <option value="Never" {% if form_data and form_data.alcohol == "Never" %}selected{% endif %}>Never</option>
+                </select>
+            </p>
+
+            <p>
+                <button type="submit" title="Submit your health data for prediction">Submit</button>
+            </p>
+        </form>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <p>(c) SafePulse</p>
+    </footer>
+
+    <script>
+        const profileToggles = document.querySelectorAll("[data-profile-toggle]");
+        const profileMenu = document.getElementById("profileMenu");
+
+        function positionProfileMenu() {
+            if (!profileMenu) return;
+            const toggle = document.querySelector('[data-profile-toggle]');
+            if (!toggle) return;
+            const rect = toggle.getBoundingClientRect();
+            const menuRect = profileMenu.getBoundingClientRect();
+            let top = rect.bottom + 8;
+            let left = rect.right - menuRect.width;
+            if (left < 8) left = 8;
+            if (left + menuRect.width > window.innerWidth - 8) left = window.innerWidth - menuRect.width - 8;
+            if (top + menuRect.height > window.innerHeight - 8) top = window.innerHeight - menuRect.height - 8;
+            if (top < 8) top = 8;
+            profileMenu.style.position = 'fixed';
+            profileMenu.style.top = `${top}px`;
+            profileMenu.style.left = `${left}px`;
+        }
+
+        if (profileMenu) {
+            profileToggles.forEach((btn) => {
+                btn.addEventListener("click", function () {
+                    profileMenu.classList.toggle("open");
+                if (profileMenu.classList.contains("open")) {
+                    positionProfileMenu();
+                }
+                });
+            });
+        }
+
+        window.addEventListener("resize", function () {
+            if (profileMenu && profileMenu.classList.contains("open")) {
+                positionProfileMenu();
+            }
+        });
+
+        document.addEventListener("click", function (event) {
+            if (profileMenu && !event.target.closest(".profile-wrapper")) {
+                profileMenu.classList.remove("open");
+            }
+        });
+
+        const predictForm = document.getElementById("predictForm");
+        const age = document.getElementById("age");
+        const bmi = document.getElementById("bmi");
+        const bp = document.getElementById("bp");
+        const glucose = document.getElementById("glucose");
+
+        function setFieldError(input, errorId, message) {
+            const err = document.getElementById(errorId);
+            err.textContent = message || "";
+            if (message) input.classList.add("input-invalid");
+            else input.classList.remove("input-invalid");
+        }
+
+        function inRange(value, min, max) {
+            const n = Number(value);
+            return !Number.isNaN(n) && n >= min && n <= max;
+        }
+
+        function validateAge() {
+            return inRange(age.value, 1, 120) ? "" : "Age must be between 1 and 120.";
+        }
+        function validateBmi() {
+            return inRange(bmi.value, 10, 70) ? "" : "BMI must be between 10 and 70.";
+        }
+        function validateBp() {
+            return inRange(bp.value, 60, 250) ? "" : "Blood pressure must be between 60 and 250.";
+        }
+        function validateGlucose() {
+            return inRange(glucose.value, 40, 500) ? "" : "Glucose must be between 40 and 500.";
+        }
+
+        age.addEventListener("input", () => setFieldError(age, "ageError", validateAge()));
+        bmi.addEventListener("input", () => setFieldError(bmi, "bmiError", validateBmi()));
+        bp.addEventListener("input", () => setFieldError(bp, "bpError", validateBp()));
+        glucose.addEventListener("input", () => setFieldError(glucose, "glucoseError", validateGlucose()));
+
+        predictForm.addEventListener("submit", function (e) {
+            const ageError = validateAge();
+            const bmiError = validateBmi();
+            const bpError = validateBp();
+            const glucoseError = validateGlucose();
+            setFieldError(age, "ageError", ageError);
+            setFieldError(bmi, "bmiError", bmiError);
+            setFieldError(bp, "bpError", bpError);
+            setFieldError(glucose, "glucoseError", glucoseError);
+            if (ageError || bmiError || bpError || glucoseError) e.preventDefault();
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

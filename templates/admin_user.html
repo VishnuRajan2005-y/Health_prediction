@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - User Detail</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="hospital-app" data-admin="1" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top app">
+            <div class="portal-brand">
+                <div class="portal-logo">
+                    <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                </div>
+                <div class="portal-title">
+                    <span class="portal-name">SafePulse</span>
+                    <span class="portal-tagline">Admin User Review</span>
+                </div>
+            </div>
+            <div class="profile-wrapper">
+                <div class="profile-actions">
+                    <button class="admin-theme-toggle" id="adminThemeToggle" type="button" aria-pressed="false" title="Toggle admin dark UI">Dark UI</button>
+                    <a class="portal-link" href="/admin">Back to Admin</a>
+                </div>
+            </div>
+        </header>
+
+        <nav class="portal-nav">
+            <a class="portal-link" href="/admin">Home</a>
+            <a class="portal-link" href="/admin/logout">Admin Logout</a>
+        </nav>
+
+        <main class="portal-main">
+            <div class="portal-card portal-card-wide">
+                <div class="container">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-title">Name</div>
+                            <div class="kpi-value">{{ user_profile.name }}</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-title">Email</div>
+                            <div class="kpi-value">{{ user_profile.email }}</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-title">Phone</div>
+                            <div class="kpi-value">{{ user_profile.phone }}</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-title">Role</div>
+                            <div class="kpi-value">{{ user_profile.role }}</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-title">Email Verified</div>
+                            <div class="kpi-value">{{ "Yes" if user_profile.email_verified else "No" }}</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-title">Created At</div>
+                            <div class="kpi-value">{{ user_profile.created_at }}</div>
+                        </div>
+                    </div>
+
+                    <h3 class="admin-section-title">Send Message</h3>
+                    {% if message_sent %}
+                    <p class="admin-message-success">Message sent to user.</p>
+                    {% endif %}
+                    <form class="admin-message-form" method="POST" action="/admin/user/{{ user_profile.user_id }}/message">
+                        <label for="adminMessage">Admin Message</label>
+                        <textarea id="adminMessage" name="admin_message" rows="4" maxlength="500" placeholder="Type message to user..."></textarea>
+                        <label class="remember-row">
+                            <input type="checkbox" name="send_email" value="1" checked>
+                            Also send to user email
+                        </label>
+                        <button type="submit">Send Message</button>
+                    </form>
+
+                    <h3 class="admin-section-title">Emergency Contacts</h3>
+                    {% if emergency_contacts %}
+                    <table class="history-table">
+                        <thead>
+                            <tr><th>Doctor Number</th><th>Friend Number</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{ emergency_contacts.doctor_number or "Not set" }}</td>
+                                <td>{{ emergency_contacts.friend_number or "Not set" }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="admin-empty-state">No emergency contacts saved.</p>
+                    {% endif %}
+
+                    <h3 class="admin-section-title">Care Plan Tasks</h3>
+                    {% if care_plan_tasks %}
+                    <table class="history-table">
+                        <thead>
+                            <tr><th>Title</th><th>Detail</th><th>Category</th><th>Frequency</th><th>Due</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for task in care_plan_tasks %}
+                            <tr>
+                                <td>{{ task.title }}</td>
+                                <td>{{ task.detail }}</td>
+                                <td>{{ task.category }}</td>
+                                <td>{{ task.frequency }}</td>
+                                <td>{{ task.due_date }}</td>
+                                <td>{{ task.status }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="care-plan-footer">
+                        {% if show_all_care %}
+                        <a class="history-icon-btn" href="/admin/user/{{ user_profile.user_id }}">View latest 3</a>
+                        {% else %}
+                        <a class="history-icon-btn" href="/admin/user/{{ user_profile.user_id }}?all_care=1">View all</a>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <p class="admin-empty-state">No care plan tasks found.</p>
+                    {% endif %}
+
+                    <h3 class="admin-section-title">Latest Prediction Snapshot</h3>
+                    {% if prediction_snapshot %}
+                    <pre class="admin-json">{{ prediction_snapshot | tojson(indent=2) }}</pre>
+                    {% else %}
+                    <p class="admin-empty-state">No prediction snapshot stored.</p>
+                    {% endif %}
+
+                    <h3 class="admin-section-title">Latest Prediction</h3>
+                    {% if latest %}
+                    <table class="history-table">
+                        <thead>
+                            <tr><th>Age</th><th>Gender</th><th>Diabetes</th><th>Heart</th><th>Overall</th><th>Generated At</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>{{ latest.age }}</td>
+                                <td>{{ latest.gender }}</td>
+                                <td>{{ latest.diabetes_risk }}</td>
+                                <td>{{ latest.heart_risk }}</td>
+                                <td>{{ latest.overall_risk }}</td>
+                                <td>{{ latest.generated_at }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p class="admin-empty-state">No prediction history available.</p>
+                    {% endif %}
+
+                    <h3 class="admin-section-title">Prediction History</h3>
+                    {% if history_items %}
+                    <table class="history-table">
+                        <thead>
+                            <tr><th>#</th><th>Age</th><th>Gender</th><th>Diabetes</th><th>Heart</th><th>Overall</th><th>Generated At</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for row in history_items %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ row.age }}</td>
+                                <td>{{ row.gender }}</td>
+                                <td>{{ row.diabetes_risk }}</td>
+                                <td>{{ row.heart_risk }}</td>
+                                <td>{{ row.overall_risk }}</td>
+                                <td>{{ row.generated_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <div class="care-plan-footer">
+                        {% if show_all_history %}
+                        <a class="history-icon-btn" href="/admin/user/{{ user_profile.user_id }}">View latest 3</a>
+                        {% else %}
+                        <a class="history-icon-btn" href="/admin/user/{{ user_profile.user_id }}?all_history=1">View all</a>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <p class="admin-empty-state">No prediction history available.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const adminThemeToggle = document.getElementById("adminThemeToggle");
+        const adminThemeKey = "safepulse-admin-theme";
+        const applyAdminTheme = (mode) => {
+            if (mode === "dark") document.body.setAttribute("data-theme", "dark");
+            else document.body.removeAttribute("data-theme");
+            if (adminThemeToggle) {
+                const darkOn = mode === "dark";
+                adminThemeToggle.setAttribute("aria-pressed", darkOn ? "true" : "false");
+                adminThemeToggle.textContent = darkOn ? "Light UI" : "Dark UI";
+            }
+        };
+        applyAdminTheme(localStorage.getItem(adminThemeKey) || "dark");
+        if (adminThemeToggle) {
+            adminThemeToggle.addEventListener("click", () => {
+                const current = document.body.getAttribute("data-theme") === "dark" ? "dark" : "light";
+                const next = current === "dark" ? "light" : "dark";
+                localStorage.setItem(adminThemeKey, next);
+                applyAdminTheme(next);
+            });
+        }
+    </script>
+</body>
+</html>

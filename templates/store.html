@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="hospital-app" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top app">
+            <div class="portal-brand">
+    <div class="portal-logo">
+        <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+    </div>
+    <div class="portal-title">
+        <span class="portal-name">SafePulse</span>
+        <span class="portal-tagline">Advanced Health Risk Intelligence Portal</span>
+    </div>
+</div>
+            <div class="profile-wrapper">
+                <div class="profile-actions">
+                    <button id="profileToggle" class="profile-icon" data-profile-toggle="1" title="Open profile menu" type="button">
+                        {{ (user_name.strip()[:1])|upper if user_name and user_name.strip() else '' }}
+                    </button>
+                </div>
+                <div id="profileMenu" class="profile-menu">
+                    <div class="profile-title">Profile</div>
+                    <div><strong>Name:</strong> {{ user_name }}</div>
+                    <div><strong>Phone:</strong> {{ user_phone }}</div>
+                    <div><strong>Gmail:</strong> {{ user_email }}</div>
+                    <div class="profile-links">
+                        <a href="/edit_profile">Profile</a>
+                        <a href="/settings">Settings</a>
+                        <a href="/logout">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="portal-nav">
+            <a class="portal-link" href="/home">Home</a>
+            <a class="portal-link" href="/predict_form">Health Assessment</a>
+            <a class="portal-link" href="/history">My Reports</a>
+            <a class="portal-link" href="/edit_profile">My Account</a>
+        </nav>
+
+        <main class="portal-main">
+            <div class="portal-card portal-card-wide">
+                <div class="container">
+                    <div class="store-hero">
+                        <h1>
+                            
+                    <span class="brand-lockup">
+                     <span class="brand-lockup">
+                <img class="brand-logo" src="{{ url_for('static', filename='store-icon.svg') }}" alt="Store">
+                                <span class="brand-name">Prediction-Based Store</span>
+                            </span>
+                        </h1>
+                        <p>Recommended products based on your latest health prediction.</p>
+                    </div>
+
+                    {% if store_recommendations %}
+                    <div class="store-list store-list-page">
+                        {% for item in store_recommendations %}
+                        <div class="store-item store-item-page">
+                            <img
+                                class="store-item-icon"
+                                src="{{ url_for('static', filename=item.image_exact) }}"
+                                alt="{{ item.name }}"
+                                data-fallback-step="0"
+                                onerror="if(this.dataset.fallbackStep==='0'){this.dataset.fallbackStep='1';this.src='{{ item.image_url }}';}else{this.onerror=null;this.src='{{ url_for('static', filename=item.image) }}';}"
+                            >
+                            <div class="store-item-title">{{ item.name }}</div>
+                            <div class="store-item-reason">{{ item.reason }}</div>
+                            <a class="care-btn store-buy-btn" target="_blank" rel="noopener" href="{{ item.amazon_url }}">Buy on Amazon</a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p>No recommendations yet. Run a prediction first.</p>
+                    {% endif %}
+
+                    <div class="store-page-actions">
+                        <a class="care-close-btn" href="/home">Back to Home</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <p>(c) SafePulse</p>
+    </footer>
+
+    <script>
+        const profileToggles = document.querySelectorAll("[data-profile-toggle]");
+        const profileMenu = document.getElementById("profileMenu");
+
+        function positionProfileMenu() {
+            if (!profileMenu) return;
+            const toggle = document.querySelector('[data-profile-toggle]');
+            if (!toggle) return;
+            const rect = toggle.getBoundingClientRect();
+            const menuRect = profileMenu.getBoundingClientRect();
+            let top = rect.bottom + 8;
+            let left = rect.right - menuRect.width;
+            if (left < 8) left = 8;
+            if (left + menuRect.width > window.innerWidth - 8) left = window.innerWidth - menuRect.width - 8;
+            if (top + menuRect.height > window.innerHeight - 8) top = window.innerHeight - menuRect.height - 8;
+            if (top < 8) top = 8;
+            profileMenu.style.position = 'fixed';
+            profileMenu.style.top = `${top}px`;
+            profileMenu.style.left = `${left}px`;
+        }
+
+        profileToggles.forEach((btn) => {
+            btn.addEventListener("click", function () {
+                profileMenu.classList.toggle("open");
+                if (profileMenu.classList.contains("open")) {
+                    positionProfileMenu();
+                }
+            });
+        });
+
+        window.addEventListener("resize", function () {
+            if (profileMenu && profileMenu.classList.contains("open")) {
+                positionProfileMenu();
+            }
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!event.target.closest(".profile-wrapper")) {
+                profileMenu.classList.remove("open");
+            }
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

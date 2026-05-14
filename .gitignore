@@ -1,0 +1,8 @@
+# Environment / secrets
+.env
+.env.*
+*.env
+
+# Allow sharing example env files
+!.env.example
+

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Care Plan - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="hospital-app" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top app">
+            <div class="portal-brand">
+                <div class="portal-logo">
+                    <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                </div>
+                <div class="portal-title">
+                    <span class="portal-name">SafePulse</span>
+                    <span class="portal-tagline">Advanced Health Risk Intelligence Portal</span>
+                </div>
+            </div>
+            <div class="profile-wrapper">
+                <div class="profile-actions">
+                    <a class="portal-link" href="/home">Back to Home</a>
+                </div>
+            </div>
+        </header>
+
+        <main class="portal-main">
+            <div class="portal-card portal-card-wide">
+                <div class="container home-shell">
+                    <h2>Weekly Plan</h2>
+                    {% if care_plan_stats %}
+                    <p><b>Adherence:</b> {{ care_plan_stats.adherence }}% | <b>Completed:</b> {{ care_plan_stats.completed }} | <b>Missed:</b> {{ care_plan_stats.missed }} | <b>Pending:</b> {{ care_plan_stats.pending }}</p>
+                    {% endif %}
+
+                    {% if missed_tasks %}
+                    <div class="profile-alert">
+                        <strong>Missed tasks ({{ missed_tasks|length }}):</strong>
+                        {% for task in missed_tasks %}
+                        {{ task.title }} (due {{ task.due_date }}){% if not loop.last %}, {% endif %}
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% if tasks %}
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Task</th>
+                                <th>Due</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr>
+                                <td><b>{{ task.title }}</b><br>{{ task.detail }}</td>
+                                <td>{{ task.due_date }}</td>
+                                <td>{{ task.status }}</td>
+                                <td>
+                                    <div class="task-actions">
+                                        <form method="POST" action="/care_plan/task/{{ task.task_id }}/status">
+                                            <input type="hidden" name="status" value="completed">
+                                            <button type="submit" class="history-icon-btn graph-btn">Done</button>
+                                        </form>
+                                        <form method="POST" action="/care_plan/task/{{ task.task_id }}/status">
+                                            <input type="hidden" name="status" value="missed">
+                                            <button type="submit" class="history-icon-btn">Missed</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    <p>No care plan tasks found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>(c) SafePulse</p>
+        </footer>
+    </div>
+</body>
+</html>

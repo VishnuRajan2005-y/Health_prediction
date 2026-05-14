@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""
+    >
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="hospital-app" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top app">
+            <div class="portal-brand">
+    <div class="portal-logo">
+        <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+    </div>
+    <div class="portal-title">
+        <span class="portal-name">SafePulse</span>
+        <span class="portal-tagline">Advanced Health Risk Intelligence Portal</span>
+    </div>
+</div>
+            <div class="profile-wrapper">
+                <div class="profile-actions">
+                    <button id="profileToggle" class="profile-icon" data-profile-toggle="1" title="Open profile menu" type="button">
+                        {{ (user_name.strip()[:1])|upper if user_name and user_name.strip() else '' }}
+                    </button>
+                </div>
+                <div id="profileMenu" class="profile-menu">
+                    <div class="profile-title">Profile</div>
+                    <div><strong>Name:</strong> {{ user_name }}</div>
+                    <div><strong>Phone:</strong> {{ user_phone }}</div>
+                    <div><strong>Gmail:</strong> {{ user_email }}</div>
+                    <div class="profile-settings">
+                        <div class="profile-settings-title">Settings</div>
+                        <div class="profile-links profile-links-inline">
+                            <a href="/set_language/en">English</a>
+                        </div>
+                    </div>
+                    <div class="profile-links">
+                        <a href="/edit_profile">Profile</a>
+                        <a href="/settings">Settings</a>
+                        <a href="/logout">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="portal-nav">
+            <a class="portal-link" href="/home">Home</a>
+            <a class="portal-link" href="/predict_form">Health Assessment</a>
+            <a class="portal-link" href="/history">My Reports</a>
+            <a class="portal-link" href="/edit_profile">My Account</a>
+        </nav>
+
+        <main class="portal-main">
+            <div class="portal-card portal-card-wide">
+
+    <div class="container">
+        <h1>
+            
+                    <span class="brand-lockup">
+                    <img class="brand-logo" src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                    <span class="brand-name">SafePulse</span>
+            </span>
+        </h1>
+        <p class="auth-subtitle subheading-left">Emergency Support</p>
+        <p>Use quick actions for customer care and nearby hospitals.</p>
+
+        <div class="emergency-grid">
+            <div class="emergency-card">
+                <h3>Customer Care</h3>
+                <p>24x7 emergency and support lines</p>
+                <a class="emergency-link" href="tel:112">Call National Emergency - 112</a>
+                <a class="emergency-link" href="tel:108">Call Ambulance - 108</a>
+                <a class="emergency-link" href="tel:102">Call Health Helpline - 102</a>
+                <a class="emergency-pack-btn" href="/emergency_context">Generate EMERGENCY CONTEXT</a>
+            </div>
+
+            <div class="emergency-card">
+                <h3>Near Hospitals</h3>
+                <p>Find nearest hospitals from your current location using live map data.</p>
+                <button id="findHospitalsBtn" class="nearby-btn" type="button">Find Nearby Hospitals</button>
+                <div id="hospitalStatus" class="hospital-status">Click the button and allow location access.</div>
+                <div id="hospitalMap" class="hospital-map"></div>
+                <div id="hospitalList" class="hospital-list"></div>
+            </div>
+        </div>
+
+        <p><a href="/" class="back-home-link">Back to Home</a></p>
+            </div>
+        </main>
+    </div>
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+        crossorigin=""
+    ></script>
+    <script>
+        const profileToggles = document.querySelectorAll("[data-profile-toggle]");
+        const profileMenu = document.getElementById("profileMenu");
+
+        function positionProfileMenu() {
+            if (!profileMenu) return;
+            const toggle = document.querySelector('[data-profile-toggle]');
+            if (!toggle) return;
+            const rect = toggle.getBoundingClientRect();
+            const menuRect = profileMenu.getBoundingClientRect();
+            let top = rect.bottom + 8;
+            let left = rect.right - menuRect.width;
+            if (left < 8) left = 8;
+            if (left + menuRect.width > window.innerWidth - 8) left = window.innerWidth - menuRect.width - 8;
+            if (top + menuRect.height > window.innerHeight - 8) top = window.innerHeight - menuRect.height - 8;
+            if (top < 8) top = 8;
+            profileMenu.style.position = 'fixed';
+            profileMenu.style.top = `${top}px`;
+            profileMenu.style.left = `${left}px`;
+        }
+        const findHospitalsBtn = document.getElementById("findHospitalsBtn");
+        const hospitalStatus = document.getElementById("hospitalStatus");
+        const hospitalList = document.getElementById("hospitalList");
+        const HOSPITAL_LIMIT = 12;
+
+        let mapInstance = null;
+        let markersLayer = null;
+        let userMarker = null;
+
+        profileToggles.forEach((btn) => {
+            btn.addEventListener("click", function () {
+                profileMenu.classList.toggle("open");
+                if (profileMenu.classList.contains("open")) {
+                    positionProfileMenu();
+                }
+            });
+        });
+
+        window.addEventListener("resize", function () {
+            if (profileMenu && profileMenu.classList.contains("open")) {
+                positionProfileMenu();
+            }
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!event.target.closest(".profile-wrapper")) {
+                profileMenu.classList.remove("open");
+            }
+        });
+
+        findHospitalsBtn.addEventListener("click", function () {
+            if (!navigator.geolocation) {
+                hospitalStatus.textContent = "Geolocation is not supported in this browser.";
+                return;
+            }
+
+            hospitalStatus.textContent = "Fetching your location...";
+            hospitalList.innerHTML = "";
+
+            navigator.geolocation.getCurrentPosition(
+                async function (position) {
+                    const lat = Number(position.coords.latitude);
+                    const lng = Number(position.coords.longitude);
+                    initializeMap(lat, lng);
+                    hospitalStatus.textContent = "Searching nearby hospitals...";
+                    try {
+                        const hospitals = await fetchNearbyHospitals(lat, lng);
+                        renderHospitals(lat, lng, hospitals);
+                    } catch (error) {
+                        hospitalStatus.textContent = "Unable to load hospitals. Try again.";
+                    }
+                },
+                function () {
+                    hospitalStatus.textContent = "Location access denied. Allow location and try again.";
+                }
+            );
+        });
+
+        function initializeMap(lat, lng) {
+            if (!mapInstance) {
+                mapInstance = L.map("hospitalMap").setView([lat, lng], 14);
+                L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                    maxZoom: 19,
+                    attribution: "&copy; OpenStreetMap contributors"
+                }).addTo(mapInstance);
+                markersLayer = L.layerGroup().addTo(mapInstance);
+            } else {
+                mapInstance.setView([lat, lng], 14);
+                markersLayer.clearLayers();
+            }
+
+            userMarker = L.marker([lat, lng], { title: "Your Location" }).addTo(markersLayer);
+            userMarker.bindPopup("Your location");
+        }
+
+        async function fetchNearbyHospitals(lat, lng) {
+            const radiusMeters = 5000;
+            const query = `
+                [out:json][timeout:25];
+                (
+                  node["amenity"="hospital"](around:${radiusMeters},${lat},${lng});
+                  way["amenity"="hospital"](around:${radiusMeters},${lat},${lng});
+                  relation["amenity"="hospital"](around:${radiusMeters},${lat},${lng});
+                );
+                out center;
+            `;
+
+            const response = await fetch("https://overpass-api.de/api/interpreter", {
+                method: "POST",
+                body: query
+            });
+            if (!response.ok) {
+                throw new Error("Overpass request failed");
+            }
+            const data = await response.json();
+            return (data.elements || []).slice(0, HOSPITAL_LIMIT);
+        }
+
+        function isMultiSpecialityHospital(hospital) {
+            const name = String((hospital.tags && hospital.tags.name) || "").toLowerCase();
+            const healthcare = String((hospital.tags && hospital.tags.healthcare) || "").toLowerCase();
+            const amenity = String((hospital.tags && hospital.tags.amenity) || "").toLowerCase();
+            if (amenity !== "hospital") return false;
+
+            const excludeKeywords = [
+                "eye", "ophthalm", "optical", "vision",
+                "dental", "dent", "tooth",
+                "ayur", "ayurveda", "ayush", "siddha", "homeo", "homeopathy", "unani",
+                "clinic", "diagnostic", "lab", "laboratory", "pathology",
+                "physio", "physiotherapy", "rehab",
+                "maternity", "child", "pediatric", "paediatric",
+                "ent", "ear", "nose", "throat",
+                "skin", "derma",
+                "ortho", "orthopedic", "orthopaedic",
+                "dental college", "medical college"
+            ];
+
+            for (const kw of excludeKeywords) {
+                if (name.includes(kw) || healthcare.includes(kw)) return false;
+            }
+
+            const includeKeywords = [
+                "multi", "multi-speciality", "multispeciality", "multispecialty",
+                "general hospital", "medical mission", "mission", "hospital"
+            ];
+            if (includeKeywords.some((kw) => name.includes(kw))) return true;
+
+            // If it is tagged as a hospital and doesn't match exclusions, keep it.
+            return true;
+        }
+
+        function renderHospitals(userLat, userLng, hospitals) {
+            const filtered = hospitals.filter(isMultiSpecialityHospital);
+            if (!filtered.length) {
+                hospitalStatus.textContent = "No hospitals found within 5 km.";
+                hospitalList.innerHTML = "";
+                return;
+            }
+
+            hospitalStatus.textContent = `Found ${filtered.length} nearby hospitals.`;
+            const bounds = L.latLngBounds([[userLat, userLng]]);
+            const items = [];
+
+            filtered.forEach(function (hospital, index) {
+                const lat = hospital.lat || (hospital.center && hospital.center.lat);
+                const lng = hospital.lon || (hospital.center && hospital.center.lon);
+                if (typeof lat !== "number" || typeof lng !== "number") {
+                    return;
+                }
+                const name = (hospital.tags && hospital.tags.name) ? hospital.tags.name : `Hospital ${index + 1}`;
+                const distanceKm = getDistanceKm(userLat, userLng, lat, lng);
+
+                const marker = L.marker([lat, lng], { title: name }).addTo(markersLayer);
+                marker.bindPopup(`${name}<br>${distanceKm.toFixed(2)} km away`);
+                bounds.extend([lat, lng]);
+
+                const mapLink = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
+                items.push(
+                    `<div class="hospital-item">
+                        <div class="hospital-name">${escapeHtml(name)}</div>
+                        <div class="hospital-distance">${distanceKm.toFixed(2)} km away</div>
+                        <a class="emergency-link" target="_blank" rel="noopener" href="${mapLink}">Directions</a>
+                    </div>`
+                );
+            });
+
+            hospitalList.innerHTML = items.join("");
+            mapInstance.fitBounds(bounds.pad(0.1));
+        }
+
+        function getDistanceKm(lat1, lon1, lat2, lon2) {
+            const toRad = function (deg) { return deg * Math.PI / 180; };
+            const R = 6371;
+            const dLat = toRad(lat2 - lat1);
+            const dLon = toRad(lon2 - lon1);
+            const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                      Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return R * c;
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+

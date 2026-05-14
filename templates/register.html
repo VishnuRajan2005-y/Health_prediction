@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - SafePulse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page hospital-auth" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top">
+            <div class="portal-brand">
+                <div class="portal-logo">
+                    <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                </div>
+                <div class="portal-title">
+                    <span class="portal-name">SafePulse</span>
+                    <span class="portal-tagline">Advanced Health Risk Intelligence Portal</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="portal-main">
+            <section class="portal-card">
+                <div class="portal-card-header">
+                    <h1>Create New Account</h1>
+                    <p>Start your SafePulse profile to access health insights.</p>
+                </div>
+
+                <div class="portal-google">
+                    <a class="auth-google-btn hospital" href="/auth/google" aria-label="Continue with Google Account">
+                        <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+                            <path fill="#EA4335" d="M24 9.5c3.54 0 6.26 1.53 7.7 2.82l5.25-5.25C33.84 4.2 29.38 2.5 24 2.5 14.82 2.5 6.93 7.77 3.1 15.4l6.35 4.93C11.08 13.9 17.07 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.5 24.5c0-1.66-.15-3.26-.43-4.8H24v9.1h12.64c-.55 2.95-2.21 5.44-4.7 7.12l7.15 5.54c4.19-3.86 6.41-9.55 6.41-16.96z"/>
+                            <path fill="#FBBC05" d="M9.45 28.3c-.48-1.42-.76-2.93-.76-4.5s.28-3.08.76-4.5l-6.35-4.93C1.36 17.02.5 20.43.5 23.8c0 3.37.86 6.78 2.6 9.43l6.35-4.93z"/>
+                            <path fill="#34A853" d="M24 45.5c5.38 0 9.9-1.78 13.2-4.84l-7.15-5.54c-2 1.35-4.56 2.14-6.05 2.14-6.93 0-12.92-4.4-14.55-10.33l-6.35 4.93C6.93 40.23 14.82 45.5 24 45.5z"/>
+                        </svg>
+                        <span>Continue with Google Account</span>
+                    </a>
+                </div>
+
+                <div class="auth-divider hospital"><span>or create with credentials</span></div>
+
+                <form method="POST" class="auth-form hospital" id="registerForm" novalidate>
+                    <label for="name">Full Name</label>
+                    <input id="name" type="text" name="name" placeholder="Enter Full Name" aria-label="Full Name" value="{{ form_data.name if form_data else '' }}" required>
+                    <div class="field-error" id="nameError"></div>
+
+                    <label for="phone">Phone Number</label>
+                    <input id="phone" type="text" name="phone" placeholder="Enter Phone Number" aria-label="Phone Number" value="{{ form_data.phone if form_data else '' }}" required>
+                    <div class="field-error" id="phoneError"></div>
+
+                    <label for="email">Email</label>
+                    <input id="email" type="email" name="email" placeholder="Enter Email" aria-label="Email" value="{{ form_data.email if form_data else '' }}" required>
+                    <div class="field-error" id="emailError"></div>
+
+                    <label for="password">Password</label>
+                    <input id="password" type="password" name="password" placeholder="Create Password" aria-label="Password" required>
+                    <div class="field-error" id="passwordError"></div>
+
+                    <button class="portal-submit" type="submit">Create Account</button>
+                </form>
+
+                <div class="portal-footer">
+                    <a href="/login">Already have an account? Sign in</a>
+                </div>
+
+                <p class="auth-switch">Want project details? <a href="/about">About</a></p>
+
+                {% if error %}
+                    <p class="error">{{ error }}</p>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+</body>
+<script>
+    const registerForm = document.getElementById("registerForm");
+    const nameInput = document.getElementById("name");
+    const phoneInput = document.getElementById("phone");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+
+    function setError(input, errorId, message) {
+        const err = document.getElementById(errorId);
+        err.textContent = message || "";
+        if (message) input.classList.add("input-invalid");
+        else input.classList.remove("input-invalid");
+    }
+
+    function validEmail(value) {
+        return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value);
+    }
+
+    function validateName() {
+        const value = nameInput.value.trim();
+        if (value.length < 2) return "Name must be at least 2 characters.";
+        return "";
+    }
+
+    function validatePhone() {
+        const digits = phoneInput.value.replace(/\D/g, "");
+        if (digits.length < 10 || digits.length > 15) return "Phone number must have 10-15 digits.";
+        return "";
+    }
+
+    function validateEmail() {
+        if (!validEmail(emailInput.value.trim())) return "Enter a valid email address.";
+        return "";
+    }
+
+    function validatePassword() {
+        const v = passwordInput.value;
+        if (v.length < 8) return "Password must be at least 8 characters.";
+        if (!/[A-Z]/.test(v)) return "Add at least one uppercase letter.";
+        if (!/[a-z]/.test(v)) return "Add at least one lowercase letter.";
+        if (!/\d/.test(v)) return "Add at least one number.";
+        return "";
+    }
+
+    nameInput.addEventListener("input", () => setError(nameInput, "nameError", validateName()));
+    phoneInput.addEventListener("input", () => setError(phoneInput, "phoneError", validatePhone()));
+    emailInput.addEventListener("input", () => setError(emailInput, "emailError", validateEmail()));
+    passwordInput.addEventListener("input", () => setError(passwordInput, "passwordError", validatePassword()));
+
+    registerForm.addEventListener("submit", function (e) {
+        const n = validateName();
+        const p = validatePhone();
+        const em = validateEmail();
+        const pw = validatePassword();
+        setError(nameInput, "nameError", n);
+        setError(phoneInput, "phoneError", p);
+        setError(emailInput, "emailError", em);
+        setError(passwordInput, "passwordError", pw);
+        if (n || p || em || pw) e.preventDefault();
+    });
+</script>
+</html>

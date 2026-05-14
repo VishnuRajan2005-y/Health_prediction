@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - SafePulse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap" rel="stylesheet">
+</head>
+<body class="start-page" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="start-shell">
+        <header class="start-header">
+            <div class="start-brand">
+                <div class="start-logo">
+                    <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                </div>
+                <div class="start-brand-text">
+                    <span class="start-name">SafePulse</span>
+                    <span class="start-tagline">Health Prediction Command Center</span>
+                </div>
+            </div>
+            <nav class="start-nav">
+                <a class="start-nav-link" href="/about">About</a>
+                <a class="start-nav-link" href="/login">Sign In</a>
+                <a class="start-nav-link start-nav-cta" href="/register">Create Account</a>
+            </nav>
+        </header>
+
+        <main class="start-main">
+            <section class="start-hero">
+                <div class="start-hero-copy">
+                    <span class="start-kicker">Professional-grade risk intelligence</span>
+                    <h1>Bring clarity to health risk with a dashboard built for real-world decisions.</h1>
+                    <p>
+                        SafePulse turns your daily vitals into actionable risk trends, care plans, and guided next steps.
+                        Track progress, model habit changes, and generate doctor-ready summaries in minutes.
+                    </p>
+                    <div class="start-cta-row">
+                        <a class="start-btn primary" href="/predict_form">Start Free Assessment</a>
+                        <a class="start-btn ghost" href="/login">Sign In</a>
+                        <a class="start-btn google" href="/auth/google" aria-label="Continue with Google">
+                            <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+                                <path fill="#EA4335" d="M24 9.5c3.54 0 6.26 1.53 7.7 2.82l5.25-5.25C33.84 4.2 29.38 2.5 24 2.5 14.82 2.5 6.93 7.77 3.1 15.4l6.35 4.93C11.08 13.9 17.07 9.5 24 9.5z"/>
+                                <path fill="#4285F4" d="M46.5 24.5c0-1.66-.15-3.26-.43-4.8H24v9.1h12.64c-.55 2.95-2.21 5.44-4.7 7.12l7.15 5.54c4.19-3.86 6.41-9.55 6.41-16.96z"/>
+                                <path fill="#FBBC05" d="M9.45 28.3c-.48-1.42-.76-2.93-.76-4.5s.28-3.08.76-4.5l-6.35-4.93C1.36 17.02.5 20.43.5 23.8c0 3.37.86 6.78 2.6 9.43l6.35-4.93z"/>
+                                <path fill="#34A853" d="M24 45.5c5.38 0 9.9-1.78 13.2-4.84l-7.15-5.54c-2 1.35-4.56 2.14-6.05 2.14-6.93 0-12.92-4.4-14.55-10.33l-6.35 4.93C6.93 40.23 14.82 45.5 24 45.5z"/>
+                            </svg>
+                            <span>Continue with Google</span>
+                        </a>
+                    </div>
+                    <div class="start-alt-link">
+                        New to SafePulse? <a href="/register">Create an account</a> &middot; Already have an account? <a href="/login">Sign in</a>
+                    </div>
+                    <div class="start-trust">
+                        <div class="trust-chip">HIPAA-aware workflows</div>
+                        <div class="trust-chip">Encrypted sessions</div>
+                        <div class="trust-chip">Clinician-ready exports</div>
+                    </div>
+                </div>
+
+                <div class="start-hero-panel">
+                    <div class="panel-card">
+                        <div class="panel-header">
+                            <span class="panel-title">Sample Risk Snapshot</span>
+                        </div>
+                        <div class="panel-metric">
+                            <span class="panel-value">34.2%</span>
+                            <span class="panel-label">Overall Risk (example)</span>
+                        </div>
+                        <div class="panel-grid">
+                            <div class="panel-item">
+                                <span class="panel-item-label">Diabetes</span>
+                                <span class="panel-item-value">28.5%</span>
+                            </div>
+                            <div class="panel-item">
+                                <span class="panel-item-label">Heart</span>
+                                <span class="panel-item-value">39.8%</span>
+                            </div>
+                            <div class="panel-item">
+                                <span class="panel-item-label">Trend</span>
+                                <span class="panel-item-value positive">-4.1%</span>
+                            </div>
+                        </div>
+                        <div class="panel-note">
+                            Recommended focus: increase weekly activity by 2 sessions to improve risk trend.
+                        </div>
+                        <div class="ecg-wrap" aria-hidden="true">
+                            <svg class="ecg-line" viewBox="0 0 600 80" preserveAspectRatio="none">
+                                <path d="M0 40 L60 40 L80 40 L90 20 L100 60 L120 40 L180 40 L200 40 L210 30 L220 50 L240 40 L300 40 L340 40 L350 25 L360 55 L380 40 L460 40 L520 40 L540 35 L560 45 L600 40" />
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="panel-card light">
+                        <div class="panel-header">
+                            <span class="panel-title">Care Plan Today</span>
+                            <span class="panel-pill neutral">3 Tasks</span>
+                        </div>
+                        <ul class="panel-list">
+                            <li>30-minute brisk walk</li>
+                            <li>Track fasting glucose</li>
+                            <li>Reduce sodium intake</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section class="start-metrics">
+                <div class="metric-card">
+                    <h3>Personalized risk DNA</h3>
+                    <p>See the exact drivers behind your score, ranked by impact and grounded in your inputs.</p>
+                </div>
+                <div class="metric-card">
+                    <h3>What-if simulations</h3>
+                    <p>Model lifestyle changes and get immediate feedback on how risk responds.</p>
+                </div>
+                <div class="metric-card">
+                    <h3>Care plan accountability</h3>
+                    <p>Stay on track with weekly tasks, adherence insights, and clinician summaries.</p>
+                </div>
+            </section>
+
+            <section class="start-features">
+                <div class="feature-card">
+                    <h4>Emergency context pack</h4>
+                    <p>Generate a shareable emergency summary including key metrics and contacts.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Advanced analytics suite</h4>
+                    <p>Health age, reversibility score, and risk acceleration insights in one place.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Secure multi-login access</h4>
+                    <p>Google OAuth plus passkey support to keep access secure and seamless.</p>
+                </div>
+                <div class="feature-card">
+                    <h4>Clinician-ready exports</h4>
+                    <p>CSV and PDF summaries ready for doctor visits and care coordination.</p>
+                </div>
+            </section>
+
+            <section class="start-steps">
+                <div class="steps-header">
+                    <h2>How SafePulse works</h2>
+                    <p>From data entry to action plan in under five minutes.</p>
+                </div>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <span class="step-number">01</span>
+                        <h4>Enter your vitals</h4>
+                        <p>Age, BMI, blood pressure, glucose, and lifestyle factors.</p>
+                    </div>
+                    <div class="step-card">
+                        <span class="step-number">02</span>
+                        <h4>Review your score</h4>
+                        <p>Get diabetes, heart, and overall risk with explainable drivers.</p>
+                    </div>
+                    <div class="step-card">
+                        <span class="step-number">03</span>
+                        <h4>Act with confidence</h4>
+                        <p>Follow personalized care tasks and share results with clinicians.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="start-callout">
+                <div class="callout-content">
+                    <h2>Designed for responsible guidance.</h2>
+                    <p>
+                        SafePulse provides risk screening support, not diagnosis. Every insight is framed
+                        to encourage professional medical review and proactive care.
+                    </p>
+                    <p class="callout-disclaimer">
+                        This tool provides risk screening insights only and is not a medical diagnosis. Always consult a qualified healthcare professional.
+                    </p>
+                </div>
+                <a class="start-btn primary" href="/register">Create Your Account</a>
+            </section>
+        </main>
+
+        <footer class="start-footer">
+            <span>SafePulse &middot; Risk screening support only.</span>
+            <a href="/about">Learn more</a>
+        </footer>
+    </div>
+</body>
+</html>

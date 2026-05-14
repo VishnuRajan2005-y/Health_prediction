@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="hospital-app" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top app">
+            <div class="portal-brand">
+    <div class="portal-logo">
+        <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+    </div>
+    <div class="portal-title">
+        <span class="portal-name">SafePulse</span>
+        <span class="portal-tagline">Advanced Health Risk Intelligence Portal</span>
+    </div>
+</div>
+            <div class="profile-wrapper">
+                <div class="profile-actions">
+                    <button id="profileToggle" class="profile-icon" data-profile-toggle="1" title="Open profile menu" type="button">
+                        {{ (user_name.strip()[:1])|upper if user_name and user_name.strip() else '' }}
+                    </button>
+                </div>
+                <div id="profileMenu" class="profile-menu">
+                    <div class="profile-title">Profile</div>
+                    <div><strong>Name:</strong> {{ user_name }}</div>
+                    <div><strong>Phone:</strong> {{ user_phone }}</div>
+                    <div><strong>Gmail:</strong> {{ user_email }}</div>
+                    <div class="profile-links">
+                        <a href="/edit_profile">Profile</a>
+                        <a href="/settings">Settings</a>
+                        <a href="/logout">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="portal-nav">
+            <a class="portal-link" href="/home">Home</a>
+            <a class="portal-link" href="/predict_form">Health Assessment</a>
+            <a class="portal-link" href="/history">My Reports</a>
+            <a class="portal-link active" href="/edit_profile">My Account</a>
+        </nav>
+
+        <main class="portal-main">
+            <div class="portal-card profile-card">
+                <div class="portal-card-header">
+                    <span class="portal-eyebrow">My Account</span>
+                    <h1>Edit Profile</h1>
+                    <p>Keep your SafePulse account information up to date.</p>
+                </div>
+
+                {% if require_profile %}
+                <div class="profile-alert">
+                    Please complete your profile to continue. Set a password so you can sign in without Google.
+                </div>
+                {% endif %}
+
+                {% if success %}
+                <p class="success">{{ success }}</p>
+                {% endif %}
+                {% if error %}
+                <p class="error">{{ error }}</p>
+                {% endif %}
+
+                <form method="POST" class="profile-form">
+                    <div class="contact-grid">
+                        <div>
+                            <label class="contact-label" for="name">Full name</label>
+                            <input id="name" class="contact-input" type="text" name="name" value="{{ user_name }}" placeholder="Enter full name" {% if require_name %}required{% endif %}>
+                        </div>
+                        <div>
+                            <label class="contact-label" for="email">Gmail</label>
+                            <input id="email" class="contact-input" type="email" name="email" value="{{ user_email }}" placeholder="Enter Gmail" required {% if lock_email %}readonly{% endif %}>
+                            {% if lock_email %}
+                            <small class="input-help">Email is locked because it is linked to Google sign-in.</small>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <label class="contact-label" for="phone">Phone number</label>
+                            <input id="phone" class="contact-input" type="text" name="phone" value="{{ user_phone }}" placeholder="Enter phone number" {% if require_phone %}required{% endif %}>
+                        </div>
+                        <div>
+                            <label class="contact-label" for="age">Age</label>
+                            <input id="age" class="contact-input" type="number" name="age" value="{{ user_age if user_age is not none else '' }}" placeholder="Enter age">
+                        </div>
+                        <div>
+                            <label class="contact-label" for="gender">Gender</label>
+                            <select id="gender" class="contact-input" name="gender">
+                                <option value="" {% if not user_gender %}selected{% endif %}>Select</option>
+                                <option value="Male" {% if user_gender == "Male" %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if user_gender == "Female" %}selected{% endif %}>Female</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="contact-label" for="bmi">BMI</label>
+                            <input id="bmi" class="contact-input" type="number" step="0.1" name="bmi" value="{{ user_bmi if user_bmi is not none else '' }}" placeholder="Enter BMI">
+                            <div class="bmi-calc" id="bmiCalc">
+                                <div class="contact-grid">
+                                    <div>
+                                        <label class="contact-label" for="bmiHeight">Height (cm)</label>
+                                        <input id="bmiHeight" class="contact-input" type="number" step="0.1" placeholder="e.g., 170">
+                                    </div>
+                                    <div>
+                                        <label class="contact-label" for="bmiWeight">Weight (kg)</label>
+                                        <input id="bmiWeight" class="contact-input" type="number" step="0.1" placeholder="e.g., 70">
+                                    </div>
+                                </div>
+                                <button type="button" class="profile-link-button" id="calcBmiBtn">Calculate & Use BMI</button>
+                                <small class="input-help">BMI uses metric units: kg and cm.</small>
+                                <small class="field-error" id="bmiCalcError"></small>
+                            </div>
+                        </div>
+                    </div>
+
+                    {% if require_profile %}
+                    <div class="profile-divider"></div>
+                    <div class="contact-grid">
+                        <div>
+                            <label class="contact-label" for="password">Create password</label>
+                            <input id="password" class="contact-input" type="password" name="password" placeholder="Create password" required>
+                        </div>
+                        <div>
+                            <label class="contact-label" for="confirm_password">Confirm password</label>
+                            <input id="confirm_password" class="contact-input" type="password" name="confirm_password" placeholder="Confirm password" required>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="profile-actions-row">
+                        <button class="portal-submit" type="submit">Save Changes</button>
+                        {% if show_back_home is not defined or show_back_home %}
+                        <a class="profile-secondary-link" href="/">Back to Home</a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <footer class="footer">
+        <p>(c) SafePulse</p>
+    </footer>
+
+    <script>
+        const profileToggles = document.querySelectorAll("[data-profile-toggle]");
+        const profileMenu = document.getElementById("profileMenu");
+
+        function positionProfileMenu() {
+            if (!profileMenu) return;
+            const toggle = document.querySelector('[data-profile-toggle]');
+            if (!toggle) return;
+            const rect = toggle.getBoundingClientRect();
+            const menuRect = profileMenu.getBoundingClientRect();
+            let top = rect.bottom + 8;
+            let left = rect.right - menuRect.width;
+            if (left < 8) left = 8;
+            if (left + menuRect.width > window.innerWidth - 8) left = window.innerWidth - menuRect.width - 8;
+            if (top + menuRect.height > window.innerHeight - 8) top = window.innerHeight - menuRect.height - 8;
+            if (top < 8) top = 8;
+            profileMenu.style.position = 'fixed';
+            profileMenu.style.top = `${top}px`;
+            profileMenu.style.left = `${left}px`;
+        }
+
+        profileToggles.forEach((btn) => {
+            btn.addEventListener("click", function () {
+                profileMenu.classList.toggle("open");
+                if (profileMenu.classList.contains("open")) {
+                    positionProfileMenu();
+                }
+            });
+        });
+
+        window.addEventListener("resize", function () {
+            if (profileMenu && profileMenu.classList.contains("open")) {
+                positionProfileMenu();
+            }
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!event.target.closest(".profile-wrapper")) {
+                profileMenu.classList.remove("open");
+            }
+        });
+
+        const bmiCalc = document.getElementById("bmiCalc");
+        const bmiInput = document.getElementById("bmi");
+        const bmiHeight = document.getElementById("bmiHeight");
+        const bmiWeight = document.getElementById("bmiWeight");
+        const bmiCalcError = document.getElementById("bmiCalcError");
+        const calcBmiBtn = document.getElementById("calcBmiBtn");
+
+        function setBmiCalcError(message) {
+            bmiCalcError.textContent = message || "";
+        }
+
+        function computeAndSetBmi() {
+            const heightCm = parseFloat(bmiHeight.value);
+            const weightKg = parseFloat(bmiWeight.value);
+            if (!heightCm || !weightKg || heightCm <= 0 || weightKg <= 0) {
+                setBmiCalcError("Enter valid height and weight values.");
+                return;
+            }
+            const heightM = heightCm / 100;
+            const bmi = weightKg / (heightM * heightM);
+            bmiInput.value = bmi.toFixed(1);
+            setBmiCalcError("");
+        }
+
+        if (bmiInput) {
+            bmiInput.addEventListener("focus", () => {
+                bmiCalc.classList.add("open");
+            });
+            bmiInput.addEventListener("click", () => {
+                bmiCalc.classList.add("open");
+            });
+        }
+
+        if (calcBmiBtn) {
+            calcBmiBtn.addEventListener("click", computeAndSetBmi);
+        }
+
+        [bmiHeight, bmiWeight].forEach((input) => {
+            if (!input) return;
+            input.addEventListener("keydown", (event) => {
+                if (event.key === "Enter") {
+                    event.preventDefault();
+                    computeAndSetBmi();
+                }
+            });
+        });
+
+        document.addEventListener("click", (event) => {
+            if (!bmiCalc) return;
+            if (event.target.closest("#bmi") || event.target.closest("#bmiCalc")) {
+                return;
+            }
+            bmiCalc.classList.remove("open");
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+

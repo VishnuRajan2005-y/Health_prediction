@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="hospital-app" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top app">
+            <div class="portal-brand">
+    <div class="portal-logo">
+        <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+    </div>
+    <div class="portal-title">
+        <span class="portal-name">SafePulse</span>
+        <span class="portal-tagline">Advanced Health Risk Intelligence Portal</span>
+    </div>
+</div>
+            <div class="profile-wrapper">
+                <div class="profile-actions">
+                    <button id="supportBellBtn" class="support-bell-btn" type="button" title="Notifications">
+                        <span id="bellDot" class="bell-dot" aria-hidden="true"></span>
+                        <svg viewBox="0 0 24 24" role="img" focusable="false" aria-hidden="true">
+                            <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6.5V11a7 7 0 1 0-14 0v4.5l-1.6 1.6a1 1 0 0 0 .7 1.7h16a1 1 0 0 0 .7-1.7L19 15.5z"/>
+                        </svg>
+                    </button>
+                    <div id="bellMenu" class="bell-menu">
+                        <div class="bell-title">Notifications</div>
+                        <div id="bellList" class="bell-list"></div>
+                    </div>
+                    <button id="customerCareBtn" class="contact-developer-btn" type="button" title="Contact developer">
+                        <span class="contact-developer-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" role="img" focusable="false">
+                                <path fill="currentColor" d="M4 6.75A2.75 2.75 0 0 1 6.75 4h10.5A2.75 2.75 0 0 1 20 6.75v10.5A2.75 2.75 0 0 1 17.25 20H6.75A2.75 2.75 0 0 1 4 17.25V6.75zm2.3-.25 5.7 4.2 5.7-4.2H6.3zm11.95 2.6-5.7 4.2a.75.75 0 0 1-.9 0L5.95 9.1v8.15c0 .41.34.75.75.75h10.5c.41 0 .75-.34.75-.75V9.1z"/>
+                            </svg>
+                        </span>
+                        <span>Support</span>
+                    </button>
+                    <button id="profileToggle" class="profile-icon" data-profile-toggle="1" title="Open profile menu" type="button">
+                        {{ (user_name.strip()[:1])|upper if user_name and user_name.strip() else '' }}
+                    </button>
+                </div>
+                <div id="profileMenu" class="profile-menu">
+                    <div class="profile-title">{{ tr("profile") }}</div>
+                    <div><strong>Name:</strong> {{ user_name }}</div>
+                    <div><strong>Phone:</strong> {{ user_phone }}</div>
+                    <div><strong>Gmail:</strong> {{ user_email }}</div>
+                    <div class="profile-settings">
+                        <div class="profile-settings-title">Settings</div>
+                        <div class="profile-links profile-links-inline">
+                            <button id="openPasskeyBtn" class="profile-link-button" type="button">
+                                {{ "Change Password" if passkey_set else "Set Password" }}
+                            </button>
+                        </div>
+                    </div>
+                    <div class="profile-links">
+                        <a href="/edit_profile">Profile</a>
+                        <a href="/settings">Settings</a>
+                        <a href="/logout">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="portal-nav">
+            <a class="portal-link active" href="/home">Home</a>
+            <a class="portal-link" href="/predict_form">Health Assessment</a>
+            <a class="portal-link" href="/history">My Reports</a>
+            <a class="portal-link" href="/edit_profile">My Account</a>
+        </nav>
+
+        <main class="portal-main">
+            <div class="portal-card portal-card-wide">
+                <div class="container home-shell">
+        {% if simple_mode %}
+        <div class="simple-home-head">
+            <h1>
+                
+                    <span class="brand-lockup">
+                    <img class="brand-logo" src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                    <span class="brand-name">SafePulse</span>
+                </span>
+            </h1>
+            <p class="auth-subtitle subheading-left">{{ tr("simple_home_mode") }}</p>
+            <p>Search and open project functions quickly.</p>
+        </div>
+
+        <div class="simple-search-wrap">
+            <label for="functionSearch" class="simple-search-label">{{ tr("search_option_home") }}</label>
+            <input id="functionSearch" class="simple-search-input" type="text" placeholder="Search: predict, emergency, history, profile...">
+        </div>
+
+        <div id="functionList" class="function-list">
+            <a class="function-item" data-keywords="predict prediction diabetes heart risk" href="/predict_form">
+                <span class="function-order">1</span>
+                <span class="function-text"><strong>Predict</strong> - Enter health data and generate risk prediction.</span>
+            </a>
+            <a class="function-item" data-keywords="history previous reports graph" href="/history">
+                <span class="function-order">2</span>
+                <span class="function-text"><strong>History</strong> - View previous predictions with charts.</span>
+            </a>
+            <a class="function-item" data-keywords="emergency contacts help hospital" href="/emergency">
+                <span class="function-order">3</span>
+                <span class="function-text"><strong>Emergency</strong> - Open emergency actions and contacts.</span>
+            </a>
+            <a class="function-item" data-keywords="advanced analytics insights" href="/advanced_analytics">
+                <span class="function-order">4</span>
+                <span class="function-text"><strong>Advanced Analytics</strong> - Open detailed health analytics.</span>
+            </a>
+            <a class="function-item" data-keywords="edit profile name email phone" href="/edit_profile">
+                <span class="function-order">5</span>
+                <span class="function-text"><strong>Edit Profile</strong> - Update name, Gmail, and phone.</span>
+            </a>
+            <a class="function-item" data-keywords="about features safepulse" href="/about">
+                <span class="function-order">6</span>
+                <span class="function-text"><strong>About</strong> - Read app features and details.</span>
+            </a>
+            <a class="function-item" data-keywords="store shop buy amazon health products" href="/store">
+                <span class="function-order">7</span>
+                <span class="function-text"><strong>Store</strong> - Open health recommendations based on your latest prediction.</span>
+            </a>
+            <a class="function-item" data-keywords="logout signout" href="/logout">
+                <span class="function-order">8</span>
+                <span class="function-text"><strong>Logout</strong> - Sign out from your account.</span>
+            </a>
+        </div>
+
+        {% else %}
+        <div class="home-hero">
+            <div>
+                <h1>
+                    
+                    <span class="brand-lockup">
+                    <img class="brand-logo" src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                        <span class="brand-name">SafePulse</span>
+                    </span>
+                </h1>
+                <p class="auth-subtitle subheading-left">{{ tr("home_command_center") }}</p>
+                <p>Monitor risk trends, act early, and keep emergency support ready.</p>
+                <div class="hero-chips">
+                    <span class="hero-chip {{ 'chip-ready' if emergency_ready else 'chip-missing' }}">
+                        Emergency contacts: {{ "Ready" if emergency_ready else "Missing" }}
+                    </span>
+                    {% if latest_timestamp %}
+                    <span class="hero-chip chip-neutral">Last prediction: {{ latest_timestamp }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="hero-overall-card">
+                {% if latest_overall is not none %}
+                <div class="overall-label">Latest Overall Risk</div>
+                <div class="overall-value" data-animate-counter="1" data-value="{{ "%.1f"|format(latest_overall) }}" data-suffix="%">0%</div>
+                <div class="kpi-bar"><span data-animate-bar="1" data-value="{{ "%.1f"|format(latest_overall) }}"></span></div>
+                <div class="trend-badge trend-{{ trend_direction }}">{{ trend_label }}</div>
+                {% else %}
+                <div class="overall-label">Latest Overall Risk</div>
+                <div class="overall-value">N/A</div>
+                <div class="trend-badge trend-neutral">Generate first prediction</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <div class="kpi-title">Diabetes Risk</div>
+                {% if latest_diabetes is not none %}
+                <div class="kpi-value" data-animate-counter="1" data-value="{{ "%.1f"|format(latest_diabetes) }}" data-suffix="%">0%</div>
+                <div class="kpi-bar"><span data-animate-bar="1" data-value="{{ "%.1f"|format(latest_diabetes) }}"></span></div>
+                {% else %}
+                <div class="kpi-value">N/A</div>
+                {% endif %}
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Heart Risk</div>
+                {% if latest_heart is not none %}
+                <div class="kpi-value" data-animate-counter="1" data-value="{{ "%.1f"|format(latest_heart) }}" data-suffix="%">0%</div>
+                <div class="kpi-bar"><span data-animate-bar="1" data-value="{{ "%.1f"|format(latest_heart) }}"></span></div>
+                {% else %}
+                <div class="kpi-value">N/A</div>
+                {% endif %}
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Overall Risk</div>
+                {% if latest_overall is not none %}
+                <div class="kpi-value" data-animate-counter="1" data-value="{{ "%.1f"|format(latest_overall) }}" data-suffix="%">0%</div>
+                <div class="kpi-bar"><span data-animate-bar="1" data-value="{{ "%.1f"|format(latest_overall) }}"></span></div>
+                {% else %}
+                <div class="kpi-value">N/A</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="home-actions action-grid">
+            <a class="home-action-card chat-action action-chat" href="/chat" title="Open chat">
+                <span class="section-badge chat-badge">Chat</span>
+                <span class="action-title">Chat</span>
+                <span class="action-desc">Start a quick conversation and get guidance instantly.</span>
+            </a>
+            <a class="home-action-card emergency-action action-emergency" href="/emergency" title="Open emergency page">
+                <span class="action-badge">Safety</span>
+                <span class="action-title">Emergency</span>
+                <span class="action-desc">Open emergency actions and contacts quickly.</span>
+            </a>
+            <a class="home-action-card store-action action-store" href="/store" title="Open personalized store">
+                <span class="action-badge">Recommended</span>
+                <span class="action-title">
+                    <img class="store-action-icon" src="{{ url_for('static', filename='store-icon.svg') }}" alt="Store">
+                    Store
+                </span>
+                <span class="action-desc">Personalized products based on your latest prediction.</span>
+            </a>
+        </div>
+        {% endif %}
+
+        {% if care_plan_stats %}
+        <div class="home-care-plan">
+            <h3>Weekly Plan</h3>
+            <p>Updates automatically based on your latest prediction.</p>
+            <p><b>Adherence:</b> {{ care_plan_stats.adherence }}% | <b>Completed:</b> {{ care_plan_stats.completed }} | <b>Missed:</b> {{ care_plan_stats.missed }} | <b>Pending:</b> {{ care_plan_stats.pending }}</p>
+        {% if care_plan_tasks %}
+        {% set visible_tasks = care_plan_tasks | selectattr('status', 'ne', 'completed') | list %}
+        {% set visible_tasks = visible_tasks[:3] %}
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Due</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+            </thead>
+            <tbody>
+                {% for task in visible_tasks %}
+                <tr>
+                    <td><b>{{ task.title }}</b><br>{{ task.detail }}</td>
+                    <td>{{ task.due_date }}</td>
+                    <td>{{ task.status }}</td>
+                        <td>
+                            <div class="task-actions">
+                                <form method="POST" action="/care_plan/task/{{ task.task_id }}/status" onsubmit="rememberScrollPosition()">
+                                    <input type="hidden" name="status" value="completed">
+                                    <button type="submit" class="history-icon-btn graph-btn">Done</button>
+                                </form>
+                                <form method="POST" action="/care_plan/task/{{ task.task_id }}/status" onsubmit="rememberScrollPosition()">
+                                    <input type="hidden" name="status" value="missed">
+                                    <button type="submit" class="history-icon-btn">Missed</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+            </tbody>
+        </table>
+        <div class="care-plan-footer">
+            <a class="history-icon-btn" href="/care_plan">View all</a>
+        </div>
+            {% endif %}
+        </div>
+        {% endif %}
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p>(c) SafePulse</p>
+        </footer>
+    </div>
+
+    <div id="passkeyModal" class="care-modal">
+        <div class="care-modal-card">
+            <h3 id="passkeyModalTitle">Set Password</h3>
+            <p id="passkeyModalHint">Create a password for login and developer contact.</p>
+            <div id="currentPasskeyRow" class="modal-field">
+                <label for="currentPasskeyInput" class="modal-label">Current Password</label>
+                <input id="currentPasskeyInput" class="modal-input" type="password" placeholder="Enter current password">
+            </div>
+            <div class="modal-field">
+                <label for="newPasskeyInput" class="modal-label">New Password</label>
+                <input id="newPasskeyInput" class="modal-input" type="password" placeholder="Create a new password">
+            </div>
+            <div class="modal-field">
+                <label for="confirmPasskeyInput" class="modal-label">Confirm Password</label>
+                <input id="confirmPasskeyInput" class="modal-input" type="password" placeholder="Confirm new password">
+            </div>
+            <div class="modal-actions">
+                <button id="savePasskeyBtn" class="care-btn call-btn" type="button">Save Password</button>
+                <button id="closePasskeyModal" class="care-close-btn" type="button">Cancel</button>
+            </div>
+            <div id="passkeyModalError" class="modal-error"></div>
+            <div id="passkeyModalSuccess" class="modal-success"></div>
+        </div>
+    </div>
+
+    <div id="verifyPasskeyModal" class="care-modal">
+        <div class="care-modal-card">
+            <h3>Verify Password</h3>
+            <p>Enter your password to contact the developer.</p>
+            <div class="modal-field">
+                <label for="verifyPasskeyInput" class="modal-label">Password</label>
+                <input id="verifyPasskeyInput" class="modal-input" type="password" placeholder="Enter your password">
+            </div>
+            <div class="modal-actions">
+                <button id="verifyPasskeyBtn" class="care-btn call-btn" type="button">Verify</button>
+                <button id="closeVerifyPasskey" class="care-close-btn" type="button">Cancel</button>
+            </div>
+            <div id="verifyPasskeyError" class="modal-error"></div>
+        </div>
+    </div>
+
+    <div id="careModal" class="care-modal">
+        <div class="care-modal-card">
+            <h3>Contact Developer</h3>
+            <p>Choose the best option for your device.</p>
+            <div class="care-actions">
+                <a id="careCallLink" class="care-btn call-btn" href="#">Call Now</a>
+                <a id="careWaLink" class="care-btn wa-btn" target="_blank" rel="noopener" href="#">WhatsApp</a>
+                <button id="copyCareBtn" class="care-btn copy-btn" type="button">Copy Number</button>
+            </div>
+            <button id="closeCareModal" class="care-close-btn" type="button">Close</button>
+        </div>
+    </div>
+ 
+
+    <script>
+        const CARE_PLAN_SCROLL_KEY = "carePlanScrollY";
+
+        function rememberScrollPosition() {
+            try {
+                sessionStorage.setItem(CARE_PLAN_SCROLL_KEY, String(window.scrollY || 0));
+            } catch (e) {
+                // ignore storage errors
+            }
+        }
+
+        function restoreScrollPosition() {
+            try {
+                const saved = sessionStorage.getItem(CARE_PLAN_SCROLL_KEY);
+                if (saved !== null) {
+                    window.scrollTo(0, parseInt(saved, 10) || 0);
+                    sessionStorage.removeItem(CARE_PLAN_SCROLL_KEY);
+                }
+            } catch (e) {
+                // ignore storage errors
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", restoreScrollPosition);
+
+        const profileToggles = document.querySelectorAll("[data-profile-toggle]");
+        const profileMenu = document.getElementById("profileMenu");
+
+        function positionProfileMenu() {
+            if (!profileMenu) return;
+            const toggle = document.querySelector('[data-profile-toggle]');
+            if (!toggle) return;
+            const rect = toggle.getBoundingClientRect();
+            const menuRect = profileMenu.getBoundingClientRect();
+            let top = rect.bottom + 8;
+            let left = rect.right - menuRect.width;
+            if (left < 8) left = 8;
+            if (left + menuRect.width > window.innerWidth - 8) left = window.innerWidth - menuRect.width - 8;
+            if (top + menuRect.height > window.innerHeight - 8) top = window.innerHeight - menuRect.height - 8;
+            if (top < 8) top = 8;
+            profileMenu.style.position = 'fixed';
+            profileMenu.style.top = `${top}px`;
+            profileMenu.style.left = `${left}px`;
+        }
+        const simpleModeLink = document.getElementById("simpleModeLink");
+        const openPasskeyBtn = document.getElementById("openPasskeyBtn");
+        const passkeyModal = document.getElementById("passkeyModal");
+        const passkeyModalTitle = document.getElementById("passkeyModalTitle");
+        const passkeyModalHint = document.getElementById("passkeyModalHint");
+        const currentPasskeyRow = document.getElementById("currentPasskeyRow");
+        const currentPasskeyInput = document.getElementById("currentPasskeyInput");
+        const newPasskeyInput = document.getElementById("newPasskeyInput");
+        const confirmPasskeyInput = document.getElementById("confirmPasskeyInput");
+        const savePasskeyBtn = document.getElementById("savePasskeyBtn");
+        const closePasskeyModal = document.getElementById("closePasskeyModal");
+        const passkeyModalError = document.getElementById("passkeyModalError");
+        const passkeyModalSuccess = document.getElementById("passkeyModalSuccess");
+        const verifyPasskeyModal = document.getElementById("verifyPasskeyModal");
+        const verifyPasskeyInput = document.getElementById("verifyPasskeyInput");
+        const verifyPasskeyBtn = document.getElementById("verifyPasskeyBtn");
+        const closeVerifyPasskey = document.getElementById("closeVerifyPasskey");
+        const verifyPasskeyError = document.getElementById("verifyPasskeyError");
+        const careModal = document.getElementById("careModal");
+        const careCallLink = document.getElementById("careCallLink");
+        const careWaLink = document.getElementById("careWaLink");
+        const copyCareBtn = document.getElementById("copyCareBtn");
+        const closeCareModal = document.getElementById("closeCareModal");
+        const customerCareBtn = document.getElementById("customerCareBtn");
+        const supportBellBtn = document.getElementById("supportBellBtn");
+        const bellDot = document.getElementById("bellDot");
+        const bellMenu = document.getElementById("bellMenu");
+        const bellList = document.getElementById("bellList");
+        const counters = document.querySelectorAll("[data-animate-counter]");
+        const bars = document.querySelectorAll("[data-animate-bar]");
+
+        function animateCounters() {
+            counters.forEach((el) => {
+                const target = parseFloat(el.getAttribute("data-value"));
+                if (Number.isNaN(target)) return;
+                const suffix = el.getAttribute("data-suffix") || "";
+                const duration = 1500;
+                const start = performance.now();
+                function step(now) {
+                    const t = Math.min(1, (now - start) / duration);
+                    const eased = 1 - Math.pow(1 - t, 3);
+                    const val = (target * eased).toFixed(1);
+                    el.textContent = `${val}${suffix}`;
+                    if (t < 1) requestAnimationFrame(step);
+                }
+                requestAnimationFrame(step);
+            });
+        }
+
+        function animateBars() {
+            bars.forEach((el) => {
+                const target = parseFloat(el.getAttribute("data-value"));
+                if (Number.isNaN(target)) return;
+                const width = Math.max(0, Math.min(100, target));
+                el.style.width = `${width}%`;
+            });
+        }
+
+        window.addEventListener("load", () => {
+            setTimeout(() => {
+                animateCounters();
+                animateBars();
+            }, 300);
+        });
+        const carePlanTasks = {{ (care_plan_tasks or [])|tojson }};
+        const latestOverall = {{ latest_overall if latest_overall is not none else 'null' }};
+        const latestHeart = {{ latest_heart if latest_heart is not none else 'null' }};
+        let adminMessages = [];
+        let adminUnread = 0;
+        let passkeySet = {{ "true" if passkey_set else "false" }};
+
+        profileToggles.forEach((btn) => {
+            btn.addEventListener("click", function () {
+                profileMenu.classList.toggle("open");
+                if (profileMenu.classList.contains("open")) {
+                    positionProfileMenu();
+                }
+            });
+        });
+
+        window.addEventListener("resize", function () {
+            if (profileMenu && profileMenu.classList.contains("open")) {
+                positionProfileMenu();
+            }
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!event.target.closest(".profile-wrapper")) {
+                profileMenu.classList.remove("open");
+            }
+            if (bellMenu && !event.target.closest("#supportBellBtn") && !event.target.closest("#bellMenu")) {
+                bellMenu.classList.remove("open");
+            }
+        });
+
+        function setBellNotification(on) {
+            if (!supportBellBtn) return;
+            supportBellBtn.classList.toggle("has-notification", !!on);
+            try {
+                localStorage.setItem("bell_notification", on ? "1" : "0");
+            } catch (e) {
+                // ignore storage errors
+            }
+        }
+
+        function getBellSeen() {
+            try {
+                return localStorage.getItem("bell_seen") === "1";
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function setBellSeen(seen) {
+            try {
+                localStorage.setItem("bell_seen", seen ? "1" : "0");
+            } catch (e) {
+                // ignore storage errors
+            }
+        }
+
+        function getBellHasAlerts() {
+            try {
+                return localStorage.getItem("bell_has_alerts") === "1";
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function setBellHasAlerts(hasAlerts) {
+            try {
+                localStorage.setItem("bell_has_alerts", hasAlerts ? "1" : "0");
+            } catch (e) {
+                // ignore storage errors
+            }
+        }
+
+        if (supportBellBtn) {
+            supportBellBtn.addEventListener("click", async function () {
+                if (bellMenu) {
+                    bellMenu.classList.toggle("open");
+                }
+                if (bellMenu && bellMenu.classList.contains("open")) {
+                    await markAdminMessagesRead();
+                    setBellSeen(true);
+                    setBellNotification(false);
+                }
+                renderBellNotifications();
+            });
+        }
+
+        window.setBellNotification = setBellNotification;
+
+        function checkWeeklyPlanOverdue(notifications) {
+            if (!Array.isArray(carePlanTasks) || carePlanTasks.length === 0) return;
+            const now = Date.now();
+            const weekMs = 7 * 24 * 60 * 60 * 1000;
+            const overdue = carePlanTasks.some((task) => {
+                if (!task || task.status === "completed") return false;
+                const createdAt = Number(task.created_at);
+                if (!Number.isFinite(createdAt) || createdAt <= 0) return false;
+                return now - (createdAt * 1000) >= weekMs;
+            });
+            if (overdue) {
+                notifications.push("Weekly plan overdue: please complete your tasks.");
+                setBellNotification(true);
+            }
+        }
+
+        function checkHighRiskPrediction(notifications) {
+            const overall = Number(latestOverall);
+            const heart = Number(latestHeart);
+            const overallHigh = !Number.isNaN(overall) && overall >= 70;
+            const heartHigh = !Number.isNaN(heart) && heart >= 65;
+            if (overallHigh || heartHigh) {
+                notifications.push("High-risk prediction detected. Please contact a doctor.");
+                setBellNotification(true);
+            }
+        }
+
+        function renderBellNotifications() {
+            if (!bellList) return;
+            const notifications = [];
+            checkWeeklyPlanOverdue(notifications);
+            checkHighRiskPrediction(notifications);
+            const hasAlerts = notifications.length > 0 || adminUnread > 0;
+            const prevHasAlerts = getBellHasAlerts();
+            if (hasAlerts && !prevHasAlerts) {
+                setBellSeen(false);
+            }
+            setBellHasAlerts(hasAlerts);
+            const seen = getBellSeen();
+            setBellNotification(hasAlerts && !seen);
+            bellList.innerHTML = "";
+            const fragments = [];
+            notifications.forEach((item) => {
+                const div = document.createElement("div");
+                div.className = "bell-item";
+                div.textContent = item;
+                fragments.push(div);
+            });
+            adminMessages.forEach((msg) => {
+                const div = document.createElement("div");
+                div.className = "bell-item";
+                const when = msg.created_at ? new Date(msg.created_at * 1000).toLocaleString() : "";
+                div.textContent = `Admin: ${msg.message}${when ? " (" + when + ")" : ""}`;
+                fragments.push(div);
+            });
+            if (!fragments.length) {
+                const empty = document.createElement("div");
+                empty.className = "bell-empty";
+                empty.textContent = "No new notifications.";
+                bellList.appendChild(empty);
+                return;
+            }
+            fragments.forEach((node) => bellList.appendChild(node));
+        }
+
+        async function loadAdminMessages() {
+            try {
+                const resp = await fetch("/notifications/admin_messages");
+                if (!resp.ok) return;
+                const data = await resp.json();
+                if (!data.ok) return;
+                adminMessages = Array.isArray(data.messages) ? data.messages : [];
+                adminUnread = Number(data.unread || 0);
+                renderBellNotifications();
+            } catch (e) {
+                // ignore fetch errors
+            }
+        }
+
+        async function markAdminMessagesRead() {
+            if (!adminUnread) return;
+            try {
+                await fetch("/notifications/admin_messages/read", { method: "POST" });
+                adminUnread = 0;
+            } catch (e) {
+                // ignore fetch errors
+            }
+        }
+
+        renderBellNotifications();
+        loadAdminMessages();
+
+        if (simpleModeLink) {
+            simpleModeLink.addEventListener("click", function (event) {
+                const ok = window.confirm("Confirm Simple Mode?\nYES = change full home to simple home.");
+                if (!ok) {
+                    event.preventDefault();
+                }
+            });
+        }
+
+        const CARE_NUMBER = "9656983359";
+        const CARE_NUMBER_INTL = "+919656983359";
+
+        function openPasskeyModal() {
+            passkeyModalError.textContent = "";
+            passkeyModalSuccess.textContent = "";
+            currentPasskeyInput.value = "";
+            newPasskeyInput.value = "";
+            confirmPasskeyInput.value = "";
+            if (passkeySet) {
+                passkeyModalTitle.textContent = "Change Password";
+                passkeyModalHint.textContent = "Update your password for login and developer contact.";
+                currentPasskeyRow.style.display = "block";
+            } else {
+                passkeyModalTitle.textContent = "Set Password";
+                passkeyModalHint.textContent = "Set a password to use Contact Developer.";
+                currentPasskeyRow.style.display = "none";
+            }
+            passkeyModal.classList.add("open");
+        }
+
+        async function savePasskey() {
+            passkeyModalError.textContent = "";
+            passkeyModalSuccess.textContent = "";
+            const payload = {
+                current_passkey: currentPasskeyInput.value,
+                new_passkey: newPasskeyInput.value,
+                confirm_passkey: confirmPasskeyInput.value
+            };
+            try {
+                const resp = await fetch("/set_passkey", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.ok) {
+                    passkeyModalError.textContent = data.message || "Unable to update password.";
+                    return;
+                }
+                passkeySet = true;
+                passkeyModalSuccess.textContent = "Password saved. Please click Contact Developer again.";
+            } catch (e) {
+                passkeyModalError.textContent = "Unable to update password right now.";
+            }
+        }
+
+        function openVerifyPasskeyModal() {
+            verifyPasskeyError.textContent = "";
+            verifyPasskeyInput.value = "";
+            verifyPasskeyModal.classList.add("open");
+        }
+
+        async function verifyPasskeyAndOpenCare() {
+            verifyPasskeyError.textContent = "";
+            const pwd = verifyPasskeyInput.value;
+            if (!pwd) {
+                verifyPasskeyError.textContent = "Password is required.";
+                return;
+            }
+            try {
+                const resp = await fetch("/verify_call_password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ password: pwd })
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.ok) {
+                    verifyPasskeyError.textContent = data.message || "Password verification failed.";
+                    return;
+                }
+                verifyPasskeyModal.classList.remove("open");
+                openCareOptions();
+            } catch (e) {
+                verifyPasskeyError.textContent = "Unable to verify password right now.";
+            }
+        }
+
+        function handleContactDeveloperClick() {
+            if (!passkeySet) {
+                openPasskeyModal();
+                return;
+            }
+            openVerifyPasskeyModal();
+        }
+
+        if (customerCareBtn) {
+            customerCareBtn.addEventListener("click", handleContactDeveloperClick);
+        }
+        if (openPasskeyBtn) openPasskeyBtn.addEventListener("click", openPasskeyModal);
+        if (savePasskeyBtn) savePasskeyBtn.addEventListener("click", savePasskey);
+        if (closePasskeyModal) closePasskeyModal.addEventListener("click", function () { passkeyModal.classList.remove("open"); });
+        if (verifyPasskeyBtn) verifyPasskeyBtn.addEventListener("click", verifyPasskeyAndOpenCare);
+        if (closeVerifyPasskey) closeVerifyPasskey.addEventListener("click", function () { verifyPasskeyModal.classList.remove("open"); });
+
+        function openCareOptions() {
+            careCallLink.href = `tel:${CARE_NUMBER_INTL}`;
+            careWaLink.href = `https://wa.me/91${CARE_NUMBER}`;
+            careModal.classList.add("open");
+        }
+
+        careCallLink.addEventListener("click", function (event) {
+            event.preventDefault();
+            const isMobile = /Android|iPhone|iPad|iPod|Windows Phone/i.test(navigator.userAgent);
+            window.location.href = `tel:${CARE_NUMBER_INTL}`;
+            if (!isMobile) {
+                setTimeout(function () {
+                    alert("Calling may not open on desktop browsers. Please use WhatsApp or copy the developer contact number.");
+                }, 700);
+            }
+        });
+
+        copyCareBtn.addEventListener("click", async function () {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(CARE_NUMBER);
+                    alert("Developer contact number copied to clipboard.");
+                } else {
+                    alert(`Copy this developer contact number: ${CARE_NUMBER}`);
+                }
+            } catch {
+                alert(`Copy this developer contact number: ${CARE_NUMBER}`);
+            }
+        });
+
+        closeCareModal.addEventListener("click", function () {
+            careModal.classList.remove("open");
+        });
+
+        careModal.addEventListener("click", function (event) {
+            if (event.target === careModal) {
+                careModal.classList.remove("open");
+            }
+        });
+        if (passkeyModal) {
+            passkeyModal.addEventListener("click", function (event) {
+                if (event.target === passkeyModal) {
+                    passkeyModal.classList.remove("open");
+                }
+            });
+        }
+        if (verifyPasskeyModal) {
+            verifyPasskeyModal.addEventListener("click", function (event) {
+                if (event.target === verifyPasskeyModal) {
+                    verifyPasskeyModal.classList.remove("open");
+                }
+            });
+        }
+
+        const functionSearch = document.getElementById("functionSearch");
+        const functionItems = document.querySelectorAll("#functionList .function-item");
+
+        if (functionSearch && functionItems.length) {
+            functionSearch.addEventListener("input", function () {
+                const q = functionSearch.value.trim().toLowerCase();
+                functionItems.forEach((item) => {
+                    const text = item.textContent.toLowerCase();
+                    const keys = (item.getAttribute("data-keywords") || "").toLowerCase();
+                    const show = !q || text.includes(q) || keys.includes(q);
+                    item.style.display = show ? "flex" : "none";
+                });
+            });
+        }
+    </script>
+</body>
+</html>
+
+
+
+
+
+
+
+

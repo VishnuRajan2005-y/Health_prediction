@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Resistance bands">
+  <ellipse cx="44" cy="60" rx="24" ry="14" fill="none" stroke="#ef4444" stroke-width="6"/>
+  <ellipse cx="76" cy="60" rx="24" ry="14" fill="none" stroke="#3b82f6" stroke-width="6"/>
+  <rect x="18" y="54" width="10" height="12" rx="2" fill="#334155"/>
+  <rect x="92" y="54" width="10" height="12" rx="2" fill="#334155"/>
+</svg>

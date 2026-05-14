@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Blood pressure monitor">
+  <rect x="20" y="22" width="80" height="64" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="4"/>
+  <rect x="34" y="34" width="52" height="26" rx="4" fill="#0f172a"/>
+  <text x="60" y="51" text-anchor="middle" font-size="12" fill="#22c55e" font-family="Arial">120/80</text>
+  <circle cx="44" cy="72" r="5" fill="#ef4444"/>
+  <circle cx="60" cy="72" r="5" fill="#3b82f6"/>
+  <circle cx="76" cy="72" r="5" fill="#22c55e"/>
+</svg>

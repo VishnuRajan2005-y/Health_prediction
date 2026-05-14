@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - SafePulse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="auth-card about-card">
+        <h2 class="auth-title">
+            
+                    <span class="brand-lockup">
+                    <img class="brand-logo" src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                    <span class="brand-name">SafePulse</span>
+            </span>
+        </h2>
+        <h3 class="auth-subtitle">About This Project</h3>
+        <p class="about-intro">
+            SafePulse helps users estimate diabetes and heart-related risk,
+            monitor trends, and prepare emergency communication quickly.
+        </p>
+
+        <div class="about-grid">
+            <div class="about-item">
+                <h3>Prediction Engine</h3>
+                <p>Uses trained models to estimate diabetes, heart, and overall risk from user health inputs.</p>
+            </div>
+            <div class="about-item">
+                <h3>History Insights</h3>
+                <p>Tracks prediction history and shows trend graphs to visualize improvement or worsening risk.</p>
+            </div>
+            <div class="about-item">
+                <h3>Emergency Support</h3>
+                <p>Provides nearby hospitals, emergency numbers, and share-ready emergency context details.</p>
+            </div>
+            <div class="about-item">
+                <h3>Profile & Contacts</h3>
+                <p>Stores user info and emergency sharing numbers for faster communication during urgent situations.</p>
+            </div>
+        </div>
+
+        <div class="about-actions">
+            <a class="about-btn" href="/login">Login</a>
+            <a class="about-btn about-btn-secondary" href="/register">Create Account</a>
+        </div>
+    </div>
+</body>
+</html>
+
+
+
+
+

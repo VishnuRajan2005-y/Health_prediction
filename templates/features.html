@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Analysis - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/features.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="container features-page">
+        <div class="nav-features">
+            <a href="/">Home</a>
+        </div>
+
+        <h1>Advanced Health Analysis</h1>
+        <p class="features-subtitle">Intelligent features for your health risk assessment</p>
+
+        <div class="summary-box">
+            <strong>Your Profile:</strong> Age {{ age }}, {{ gender }} | BMI {{ bmi }} | BP {{ bp }} | Glucose {{ glucose }}<br>
+            <strong>Risks:</strong> Diabetes {{ diabetes_risk }} | Heart Disease {{ heart_risk }} | Overall {{ overall_risk }}
+        </div>
+
+        <!-- Feature 1: Risk DNA Profile -->
+        <div class="feature-card risk-dna">
+            <h2>1. Risk DNA Profile</h2>
+            <p>Primary factors contributing to your health risk — personalized based on your input (model importance × your values)</p>
+            <div class="risk-dna-factors">
+                {% for item in risk_dna %}
+                <div class="factor-row">
+                    <span class="factor-name">{{ item.factor }}</span>
+                    <span class="factor-pct">{{ item.weight }}%</span>
+                </div>
+                <div class="risk-bar">
+                    <div class="risk-bar-fill" style="width: {{ item.weight }}%"></div>
+                </div>
+                {% endfor %}
+                {% if not risk_dna %}
+                <p class="features-muted">Risk DNA data unavailable for this model.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Feature 2: Preventive Window Index -->
+        <div class="feature-card pwi">
+            <h2>2. Preventive Window Index (PWI)</h2>
+            <p>Estimated time available for lifestyle intervention before potential risk escalation</p>
+            <div class="pwi-box">
+                <div class="pwi-value">{{ preventive_window.years }} years</div>
+                <div class="pwi-meta">(approximately {{ preventive_window.months }} months)</div>
+                <span class="urgency-badge urgency-{{ preventive_window.urgency|lower }}">{{ preventive_window.urgency }} Urgency</span>
+                <p class="pwi-description">{{ preventive_window.description }}</p>
+            </div>
+        </div>
+
+        <!-- Feature 3: Chronic Risk Pathway Map -->
+        <div class="feature-card pathway">
+            <h2>3. Chronic Risk Pathway Map</h2>
+            <p>Potential disease progression trajectory based on your current risk profile</p>
+            <div class="pathway-container">
+                {% for stage in pathway_map %}
+                <div class="pathway-stage">
+                    <div class="pathway-dot {{ stage.risk_level|lower }}"></div>
+                    <div class="pathway-info">
+                        <div class="pathway-stage-name">{{ stage.stage }}</div>
+                        <div class="pathway-desc">{{ stage.description }}</div>
+                        <div class="pathway-time">Timeframe: {{ stage.timeframe }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <hr>
+        <p class="features-disclaimer">These features are educational and should not replace professional medical advice.</p>
+        <div class="nav-features">
+            <a href="/advanced_analytics">Advanced Health Analytics</a>
+            <a href="/">New Prediction</a>
+        </div>
+    </div>
+</body>
+</html>
+
+
+

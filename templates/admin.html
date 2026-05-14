@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="hospital-app" data-admin="1" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top app">
+            <div class="portal-brand">
+                <div class="portal-logo">
+                    <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                </div>
+                <div class="portal-title">
+                    <span class="portal-name">SafePulse</span>
+                    <span class="portal-tagline">Admin Control Center</span>
+                </div>
+            </div>
+            <div class="profile-wrapper">
+                <div class="profile-actions">
+                    <button class="admin-theme-toggle" id="adminThemeToggle" type="button" aria-pressed="false" title="Toggle admin dark UI">Dark UI</button>
+                    <button class="admin-bell {% if summary.abnormal_count %}alert{% endif %}" id="adminBell" type="button" title="Abnormal predictions">
+                        <svg viewBox="0 0 24 24" role="img" focusable="false" aria-hidden="true">
+                            <path fill="currentColor" d="M12 22a2.5 2.5 0 0 0 2.45-2h-4.9A2.5 2.5 0 0 0 12 22zm7-6.5V11a7 7 0 1 0-14 0v4.5l-1.6 1.6a1 1 0 0 0 .7 1.7h16a1 1 0 0 0 .7-1.7L19 15.5z"/>
+                        </svg>
+                        <span class="admin-bell-badge">{{ summary.abnormal_count }}</span>
+                    </button>
+                    <div class="admin-bell-dropdown" id="adminBellDropdown">
+                        <div class="admin-bell-title">Abnormal Predictions</div>
+                        {% if summary.abnormal_users %}
+                        <ul class="admin-bell-list">
+                            {% for user in summary.abnormal_users %}
+                            <li>
+                                <a href="/admin/user/{{ user.user_id }}">{{ user.name }}</a>
+                                <span>{{ user.latest_overall_risk or "-" }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <div class="admin-bell-empty">No abnormal predictions.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <nav class="portal-nav">
+            <a class="portal-link active" href="/admin">Home</a>
+            <a class="portal-link" href="/admin/logout">Admin Logout</a>
+        </nav>
+
+        <main class="portal-main">
+            <div class="portal-card portal-card-wide">
+                <div class="container">
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-title">Total Users</div>
+                            <div class="kpi-value">{{ summary.users_count }}</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-title">Total Predictions</div>
+                            <div class="kpi-value">{{ summary.predictions_count }}</div>
+                        </div>
+                    </div>
+
+                    <h3 class="admin-section-title" id="users">Users</h3>
+                    <table class="history-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Role</th>
+                                <th>Verified</th>
+                                <th>Latest Risk</th>
+                                <th>Latest At</th>
+                                <th>Created At</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for user in summary.users %}
+                            <tr>
+                                <td><a href="/admin/user/{{ user.user_id }}">{{ user.name }}</a></td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ user.phone }}</td>
+                                <td>{{ user.role }}</td>
+                                <td>{{ "Yes" if user.email_verified else "No" }}</td>
+                                <td>{{ user.latest_overall_risk or "-" }}</td>
+                                <td>{{ user.latest_generated_at or "-" }}</td>
+                                <td>{{ user.created_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const adminThemeToggle = document.getElementById("adminThemeToggle");
+        const adminThemeKey = "safepulse-admin-theme";
+        const applyAdminTheme = (mode) => {
+            if (mode === "dark") document.body.setAttribute("data-theme", "dark");
+            else document.body.removeAttribute("data-theme");
+            if (adminThemeToggle) {
+                const darkOn = mode === "dark";
+                adminThemeToggle.setAttribute("aria-pressed", darkOn ? "true" : "false");
+                adminThemeToggle.textContent = darkOn ? "Light UI" : "Dark UI";
+            }
+        };
+        applyAdminTheme(localStorage.getItem(adminThemeKey) || "dark");
+        if (adminThemeToggle) {
+            adminThemeToggle.addEventListener("click", () => {
+                const current = document.body.getAttribute("data-theme") === "dark" ? "dark" : "light";
+                const next = current === "dark" ? "light" : "dark";
+                localStorage.setItem(adminThemeKey, next);
+                applyAdminTheme(next);
+            });
+        }
+
+        const bell = document.getElementById("adminBell");
+        const dropdown = document.getElementById("adminBellDropdown");
+        if (bell && dropdown) {
+            bell.addEventListener("click", () => {
+                dropdown.classList.toggle("open");
+            });
+            document.addEventListener("click", (event) => {
+                if (!dropdown.contains(event.target) && !bell.contains(event.target)) {
+                    dropdown.classList.remove("open");
+                }
+            });
+        }
+    </script>
+</body>
+</html>

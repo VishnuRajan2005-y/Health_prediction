@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="hospital-app" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top app">
+            <div class="portal-brand">
+    <div class="portal-logo">
+        <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+    </div>
+    <div class="portal-title">
+        <span class="portal-name">SafePulse</span>
+        <span class="portal-tagline">Advanced Health Risk Intelligence Portal</span>
+    </div>
+</div>
+        </header>
+
+        <nav class="portal-nav">
+            <a class="portal-link" href="/home">Home</a>
+            <a class="portal-link" href="/predict_form">Health Assessment</a>
+            <a class="portal-link active" href="/history">My Reports</a>
+            <a class="portal-link" href="/edit_profile">My Account</a>
+        </nav>
+
+        <main class="portal-main">
+            <div class="portal-card portal-card-wide">
+                <div class="container">
+        <div class="history-header">
+            <h1>
+                
+                    <span class="brand-lockup">
+                    <img class="brand-logo" src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                    <span class="brand-name">SafePulse</span>
+                </span>
+            </h1>
+            <div class="history-top-actions">
+                {% if history_items %}
+                <button id="toggleGraphBtn" type="button" class="history-icon-btn graph-btn" title="Show graph">&#128200;</button>
+                <a href="/history/export/csv" class="history-icon-btn graph-btn" title="Export CSV">CSV</a>
+                <a href="/history/export/pdf" class="history-icon-btn graph-btn" title="Export PDF">PDF</a>
+                <a href="/doctor_summary/csv" class="history-icon-btn graph-btn" title="Doctor Summary CSV">D-CSV</a>
+                <a href="/doctor_summary/pdf" class="history-icon-btn graph-btn" title="Doctor Summary PDF">D-PDF</a>
+                <form method="POST" action="/history/delete_all" onsubmit="return confirm('Delete all history?');">
+                    <button type="submit" class="history-icon-btn delete-all-btn" title="Delete all predictions">&#128465;</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        <p><a href="/">Back to Home</a></p>
+
+        {% if history_items %}
+        <div id="historyGraphWrap" class="history-graph-wrap">
+            <div class="history-metrics" id="historyMetrics"></div>
+            <div class="history-graph-grid">
+                <div class="history-chart-card">
+                    <canvas id="historyGraph"></canvas>
+                </div>
+                <div class="history-chart-card">
+                    <canvas id="historyDistributionGraph"></canvas>
+                </div>
+            </div>
+        </div>
+
+        {% set visible_history = history_items %}
+        {% if not show_all %}
+        {% set visible_history = history_items[:3] %}
+        {% endif %}
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Diabetes Risk</th>
+                    <th>Heart Risk</th>
+                    <th>Overall Risk</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in visible_history %}
+                <tr>
+                    <td>{{ item.age }}</td>
+                    <td>{{ item.gender }}</td>
+                    <td>{{ item.diabetes_risk }}</td>
+                    <td>{{ item.heart_risk }}</td>
+                    <td>{{ item.overall_risk }}</td>
+                    <td>
+                        <form method="POST" action="/history/delete/{{ loop.index0 }}" onsubmit="return confirm('Delete this prediction?');">
+                            <button type="submit" class="history-icon-btn" title="Delete prediction">&#128465;</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="care-plan-footer">
+            {% if show_all %}
+            <a class="history-icon-btn" href="/history">View latest 3</a>
+            {% else %}
+            <a class="history-icon-btn" href="/history?all=1">View all</a>
+            {% endif %}
+        </div>
+        {% else %}
+        <p>No prediction history available.</p>
+        {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    {% if history_items %}
+    <script>
+        const graphWrap = document.getElementById("historyGraphWrap");
+        const toggleGraphBtn = document.getElementById("toggleGraphBtn");
+        const metricsWrap = document.getElementById("historyMetrics");
+        let historyData = {{ history_items|tojson }};
+        const historyDataUrl = "{{ '/history/data?all=1' if show_all else '/history/data' }}";
+        let historySignature = JSON.stringify(historyData);
+        let trendChart = null;
+        let distributionChart = null;
+        let historyPollTimer = null;
+
+        toggleGraphBtn.addEventListener("click", function () {
+            graphWrap.classList.toggle("open");
+            if (graphWrap.classList.contains("open")) {
+                toggleGraphBtn.title = "Hide graph";
+                renderHistoryCharts();
+                startHistoryAutoRefresh();
+            } else {
+                toggleGraphBtn.title = "Show graph";
+                stopHistoryAutoRefresh();
+            }
+        });
+
+        function pctToNumber(value) {
+            return Number(String(value).replace("%", "")) || 0;
+        }
+
+        function movingAverage(values, windowSize) {
+            const out = [];
+            for (let i = 0; i < values.length; i++) {
+                const start = Math.max(0, i - windowSize + 1);
+                const slice = values.slice(start, i + 1);
+                const avg = slice.reduce((a, b) => a + b, 0) / slice.length;
+                out.push(Number(avg.toFixed(1)));
+            }
+            return out;
+        }
+
+        function riskBand(value) {
+            if (value < 25) return "Low";
+            if (value < 50) return "Moderate";
+            if (value < 75) return "High";
+            return "Critical";
+        }
+
+        function renderHistoryCharts() {
+            if (trendChart) trendChart.destroy();
+            if (distributionChart) distributionChart.destroy();
+
+            const labels = historyData.map((item, i) => `Entry ${historyData.length - i}`);
+            const diabetes = historyData.map(item => pctToNumber(item.diabetes_risk));
+            const heart = historyData.map(item => pctToNumber(item.heart_risk));
+            const overall = historyData.map(item => pctToNumber(item.overall_risk));
+            const overallMA = movingAverage(overall, 3);
+
+            const latest = overall[0] || 0;
+            const average = overall.length ? (overall.reduce((a, b) => a + b, 0) / overall.length) : 0;
+            const highest = overall.length ? Math.max(...overall) : 0;
+            metricsWrap.innerHTML = `
+                <div class="metric-card">
+                    <div class="metric-label">Latest Overall</div>
+                    <div class="metric-value">${latest.toFixed(1)}%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Average Overall</div>
+                    <div class="metric-value">${average.toFixed(1)}%</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-label">Highest Overall</div>
+                    <div class="metric-value">${highest.toFixed(1)}%</div>
+                </div>
+            `;
+
+            const riskZonePlugin = {
+                id: "riskZonePlugin",
+                beforeDraw(chart) {
+                    const { ctx, chartArea, scales } = chart;
+                    if (!chartArea) return;
+                    const { left, right } = chartArea;
+                    const y = scales.y;
+                    const zones = [
+                        { from: 0, to: 25, color: "rgba(22, 163, 74, 0.08)" },
+                        { from: 25, to: 50, color: "rgba(234, 179, 8, 0.10)" },
+                        { from: 50, to: 75, color: "rgba(249, 115, 22, 0.10)" },
+                        { from: 75, to: 100, color: "rgba(220, 38, 38, 0.10)" }
+                    ];
+                    zones.forEach((zone) => {
+                        const yTop = y.getPixelForValue(zone.to);
+                        const yBottom = y.getPixelForValue(zone.from);
+                        ctx.save();
+                        ctx.fillStyle = zone.color;
+                        ctx.fillRect(left, yTop, right - left, yBottom - yTop);
+                        ctx.restore();
+                    });
+                }
+            };
+
+            const ctx = document.getElementById("historyGraph");
+            trendChart = new Chart(ctx, {
+                type: "line",
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: "Diabetes Risk %",
+                            data: diabetes,
+                            borderColor: "#1f6fb2",
+                            backgroundColor: "rgba(31, 111, 178, 0.2)",
+                            tension: 0.3
+                        },
+                        {
+                            label: "Heart Risk %",
+                            data: heart,
+                            borderColor: "#c0392b",
+                            backgroundColor: "rgba(192, 57, 43, 0.2)",
+                            tension: 0.3
+                        },
+                        {
+                            label: "Overall Risk %",
+                            data: overall,
+                            borderColor: "#0f766e",
+                            backgroundColor: "rgba(15, 118, 110, 0.2)",
+                            tension: 0.3,
+                            borderWidth: 3
+                        },
+                        {
+                            label: "Overall (3-entry average)",
+                            data: overallMA,
+                            borderColor: "#111827",
+                            backgroundColor: "rgba(17, 24, 39, 0.12)",
+                            borderDash: [6, 5],
+                            pointRadius: 0,
+                            tension: 0.25
+                        }
+                    ]
+                },
+                plugins: [riskZonePlugin],
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: "top" }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: "Risk (%)"
+                            }
+                        }
+                    }
+                }
+            });
+
+            const bandCounts = { Low: 0, Moderate: 0, High: 0, Critical: 0 };
+            overall.forEach(v => { bandCounts[riskBand(v)] += 1; });
+            const distCtx = document.getElementById("historyDistributionGraph");
+            distributionChart = new Chart(distCtx, {
+                type: "bar",
+                data: {
+                    labels: ["Low", "Moderate", "High", "Critical"],
+                    datasets: [{
+                        label: "Predictions count",
+                        data: [
+                            bandCounts.Low,
+                            bandCounts.Moderate,
+                            bandCounts.High,
+                            bandCounts.Critical
+                        ],
+                        backgroundColor: [
+                            "rgba(22, 163, 74, 0.75)",
+                            "rgba(234, 179, 8, 0.75)",
+                            "rgba(249, 115, 22, 0.75)",
+                            "rgba(220, 38, 38, 0.75)"
+                        ],
+                        borderColor: [
+                            "rgba(22, 163, 74, 1)",
+                            "rgba(234, 179, 8, 1)",
+                            "rgba(249, 115, 22, 1)",
+                            "rgba(220, 38, 38, 1)"
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: {
+                            display: true,
+                            text: "Overall Risk Distribution"
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function refreshHistoryIfChanged() {
+            try {
+                const resp = await fetch(historyDataUrl, { cache: "no-store" });
+                if (!resp.ok) return;
+                const data = await resp.json();
+                if (!data.ok || !Array.isArray(data.history_items)) return;
+                const nextSig = JSON.stringify(data.history_items);
+                if (nextSig !== historySignature) {
+                    historyData = data.history_items;
+                    historySignature = nextSig;
+                    renderHistoryCharts();
+                }
+            } catch (e) {
+                // Keep current chart if refresh fails.
+            }
+        }
+
+        function startHistoryAutoRefresh() {
+            stopHistoryAutoRefresh();
+            historyPollTimer = setInterval(refreshHistoryIfChanged, 5000);
+        }
+
+        function stopHistoryAutoRefresh() {
+            if (historyPollTimer) {
+                clearInterval(historyPollTimer);
+                historyPollTimer = null;
+            }
+        }
+
+        document.addEventListener("visibilitychange", function () {
+            if (document.hidden) {
+                stopHistoryAutoRefresh();
+            } else if (graphWrap.classList.contains("open")) {
+                refreshHistoryIfChanged();
+                startHistoryAutoRefresh();
+            }
+        });
+    </script>
+    {% endif %}
+</body>
+</html>
+
+
+
+
+
+
+
+
+

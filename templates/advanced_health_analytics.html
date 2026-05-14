@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Health Analytics - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="stylesheet" href="/static/advanced_health_analytics.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="container analytics-container">
+        <!-- Header -->
+        <div class="analytics-header">
+            <h1>🏥 Advanced Health Analytics</h1>
+            <p>Comprehensive Health Assessment & Risk Prediction System</p>
+            <p class="subtitle">7 Advanced Features for Personalized Health Insights</p>
+        </div>
+
+        <!-- User Profile Summary -->
+        <div class="user-profile-summary">
+            <h2 class="profile-summary-title">Your Health Profile</h2>
+            <div class="profile-grid">
+                <div class="profile-item">
+                    <div class="label">Age</div>
+                    <div class="value">{{ age }}</div>
+                </div>
+                <div class="profile-item">
+                    <div class="label">Gender</div>
+                    <div class="value">{{ gender }}</div>
+                </div>
+                <div class="profile-item">
+                    <div class="label">BMI</div>
+                    <div class="value">{{ bmi }}</div>
+                </div>
+                <div class="profile-item">
+                    <div class="label">Blood Pressure</div>
+                    <div class="value">{{ bp }} mmHg</div>
+                </div>
+                <div class="profile-item">
+                    <div class="label">Glucose</div>
+                    <div class="value">{{ glucose }} mg/dL</div>
+                </div>
+                <div class="profile-item">
+                    <div class="label">Activity</div>
+                    <div class="value">{{ activity }}</div>
+                </div>
+                <div class="profile-item">
+                    <div class="label">Smoking</div>
+                    <div class="value">{{ smoking }}</div>
+                </div>
+                <div class="profile-item">
+                    <div class="label">Alcohol</div>
+                    <div class="value">{{ alcohol }}</div>
+                </div>
+                <div class="profile-item">
+                    <div class="label">Diabetes Risk</div>
+                    <div class="value">{{ diabetes_risk }}</div>
+                </div>
+                <div class="profile-item">
+                    <div class="label">Heart Risk</div>
+                    <div class="value">{{ heart_risk }}</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- =============== FEATURE 1: HEALTH AGE vs REAL AGE =============== -->
+        <div class="feature-section health-age">
+            <div class="section-title">Feature 1: Health Age vs Real Age</div>
+            <div class="section-description">
+                Calculate your biological health age based on risk factors (BMI, BP, glucose, smoking, alcohol, activity). 
+                Academic basis: Klemera-Doubal biological age method.
+            </div>
+
+            <div class="health-age-display">
+                <div class="age-box">
+                    <div class="age-label">Actual Age</div>
+                    <div class="age-value">{{ health_age_data.actual_age }}</div>
+                    <div class="age-subtext">Chronological Age</div>
+                </div>
+                <div class="age-box health">
+                    <div class="age-label">Health Age</div>
+                    <div class="age-value">{{ health_age_data.health_age }}</div>
+                    <div class="age-subtext">Biological Age</div>
+                </div>
+            </div>
+
+            <div class="health-age-difference">
+                <strong>Aging Acceleration:</strong>
+                <div class="difference-value">
+                    {% if health_age_data.age_difference < 0 %}
+                        {{ health_age_data.age_difference }} years (Younger!)
+                    {% elif health_age_data.age_difference == 0 %}
+                        Equal
+                    {% else %}
+                        +{{ health_age_data.age_difference }} years (Accelerated Aging)
+                    {% endif %}
+                </div>
+                <span class="status-badge status-{{ health_age_data.status|lower|replace(' ', '-') }}">
+                    {{ health_age_data.status }}
+                </span>
+                <p><strong>{{ health_age_data.explanation }}</strong></p>
+            </div>
+
+            <div class="factor-details">
+                <strong class="feature-box-title">Health Age Components:</strong>
+                {% for factor, explanation in health_age_data.details.items() %}
+                <div class="factor-item">
+                    <div class="factor-name">• {{ factor|title }}</div>
+                    <div class="factor-explanation">{{ explanation }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- =============== FEATURE 2: RISK ACCELERATION INDEX =============== -->
+        <div class="feature-section risk-acceleration">
+            <div class="section-title">Feature 2: Risk Acceleration Index</div>
+            <div class="section-description">
+                Calculate how quickly your risk is increasing annually based on unhealthy indicators.
+                Classification: Stable (&lt;2%), Moderate Growth (2-5%), Rapid Acceleration (&gt;5%).
+                Academic basis: Exponential risk growth modeling from epidemiological studies.
+            </div>
+
+            <div class="acceleration-grid">
+                <div class="acceleration-card">
+                    <div class="acceleration-label">Annual Risk Growth</div>
+                    <div class="acceleration-value">{{ risk_acceleration.annual_growth_percent }}%</div>
+                    <div class="acceleration-label">per year</div>
+                </div>
+                <div class="acceleration-card acceleration-card-dark">
+                    <div class="acceleration-label">Classification</div>
+                    <div class="acceleration-value">{{ risk_acceleration.classification }}</div>
+                </div>
+            </div>
+
+            <div class="classification-box">
+                <div class="classification-name">{{ risk_acceleration.classification }}</div>
+                <div class="classification-desc">{{ risk_acceleration.classification_description }}</div>
+            </div>
+
+            <table class="projection-table">
+                <thead>
+                    <tr>
+                        <th>Timeframe</th>
+                        <th>Projected Overall Risk</th>
+                        <th>Change from Now</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>1 Year</strong></td>
+                        <td><strong>{{ risk_acceleration.projected_risk_1yr }}%</strong></td>
+                        <td>+{{ (risk_acceleration.projected_risk_1yr - ((diabetes_risk|float) + (heart_risk|float))/2)|round(1) }}%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>3 Years</strong></td>
+                        <td><strong>{{ risk_acceleration.projected_risk_3yr }}%</strong></td>
+                        <td>+{{ (risk_acceleration.projected_risk_3yr - ((diabetes_risk|float) + (heart_risk|float))/2)|round(1) }}%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>5 Years</strong></td>
+                        <td><strong>{{ risk_acceleration.projected_risk_5yr }}%</strong></td>
+                        <td>+{{ (risk_acceleration.projected_risk_5yr - ((diabetes_risk|float) + (heart_risk|float))/2)|round(1) }}%</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="feature-box">
+                <strong class="feature-box-title">Contributing Factors:</strong>
+                {% for factor, value in risk_acceleration.contributing_factors %}
+                <div class="factor-row">
+                    <span>{{ factor|title }}</span>
+                    <strong>{{ value }}%/yr</strong>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- =============== FEATURE 3: REVERSIBILITY SCORE =============== -->
+        <div class="feature-section reversibility">
+            <div class="section-title">Feature 3: Health Reversibility Score</div>
+            <div class="section-description">
+                Estimate the percentage of current risk that can be reduced through lifestyle improvements.
+                Reversibility factors: Smoking (80%), Weight (70%), Activity (60%), BP (50%), Alcohol (40%), Glucose (35%).
+                Academic basis: Cardiovascular risk reduction studies (Framingham, INTERHEART).
+            </div>
+
+            <div class="reversibility-display">
+                <div class="circular-display">
+                    <div class="reversibility-circle">
+                        <svg class="circle-svg" viewBox="0 0 200 200">
+                            <!-- Background circle -->
+                            <circle cx="100" cy="100" r="90" fill="none" stroke="#ecf0f1" stroke-width="15"></circle>
+                            <!-- Progress circle -->
+                            <circle cx="100" cy="100" r="90" fill="none" stroke="#27ae60" stroke-width="15"
+                                    stroke-dasharray="565" 
+                                    stroke-dashoffset="{% set offset = 565 * (100 - reversibility_score.reversibility_percent) / 100 %}{{ offset }}"
+                                    transform="rotate(-90 100 100)"
+                                    class="circle-progress"></circle>
+                        </svg>
+                        <div class="reversibility-value">
+                            <span class="reversibility-percent">{{ reversibility_score.reversibility_percent }}%</span>
+                            <span class="reversibility-label">Reversible</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="difficulty-box">
+                    <div class="difficulty-level">{{ reversibility_score.difficulty_level }}</div>
+                    <div class="difficulty-desc">{{ reversibility_score.difficulty_description }}</div>
+                    <div class="reversibility-section">
+                        Risk Reduction Potential: {{ reversibility_score.potential_risk_reduction }}%
+                    </div>
+                </div>
+            </div>
+
+            <div class="actions-list">
+                <strong class="feature-box-title">Priority Actions:</strong>
+                {% for action in reversibility_score.actions %}
+                <div class="action-item">
+                    <div class="action-title">{{ action.action }}</div>
+                    <div class="action-reduction">✓ Risk Reduction: {{  action.potential_reduction }}%</div>
+                    <div class="action-timeframe">⏱ Timeframe: {{ action.timeframe }}</div>
+                    <span class="action-difficulty">Difficulty: {{ action.difficulty }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- =============== FEATURE 4: CRITICAL THRESHOLD DETECTION =============== -->
+        <div class="feature-section critical-threshold">
+            <div class="section-title">Feature 4: Critical Threshold Detection</div>
+            <div class="section-description">
+                Detect when health indicators cross dangerous tipping points. Alert levels: Warning, High Risk, Critical.
+                Thresholds: BMI &gt;35, BP &gt;160, Glucose &gt;180, Combined Risk &gt;70%.
+                Academic basis: ACC/AHA clinical guidelines.
+            </div>
+
+            <div class="alert-box alert-{{ critical_thresholds.overall_alert_level|lower|replace('-', '-') }}">
+                <div class="alert-title">⚠️ {{ critical_thresholds.overall_message }}</div>
+                <div class="alert-message">
+                    <strong>Alert Level:</strong> {{ critical_thresholds.overall_alert_level }}<br>
+                    {% if critical_thresholds.crossed_count > 0 %}
+                        <strong>Number of Thresholds Crossed:</strong> {{ critical_thresholds.crossed_count }}
+                    {% else %}
+                        <strong>Status:</strong> All health indicators are within safe ranges
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if critical_thresholds.crossed_thresholds %}
+            <div class="thresholds-container">
+                <strong class="feature-box-title">Crossed Thresholds:</strong>
+                {% for threshold in critical_thresholds.crossed_thresholds %}
+                <div class="threshold-item">
+                    <div class="threshold-indicator">
+                        {{ threshold.indicator }}: {{ threshold.value }}
+                        <span class="threshold-status">{{ threshold.status }}</span>
+                    </div>
+                    <div class="threshold-message">{{ threshold.message }}</div>
+                    <div class="threshold-risk"><strong>⚠️ Risk:</strong> {{ threshold.risk }}</div>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="disclaimer-box">
+                <div class="disclaimer-title">⚠️ IMPORTANT MEDICAL DISCLAIMER</div>
+                <div class="disclaimer-text">{{ critical_thresholds.ethical_disclaimer }}</div>
+            </div>
+        </div>
+
+        <!-- =============== FEATURE 5: RISK PERSONALITY CLASSIFICATION =============== -->
+        <div class="feature-section risk-personality">
+            <div class="section-title">Feature 5: Risk Personality Classification</div>
+            <div class="section-description">
+                Classify your behavioral health risk category. Types: Lifestyle Dominated, Metabolic Sensitive, 
+                Rapid Accelerator, Reversible Risk Type.
+                Academic basis: Risk phenotyping from INTERHEART study.
+            </div>
+
+            <div class="personality-card {% if 'Lifestyle' in risk_personality.personality_type %}lifestyle-dominated{% elif 'Metabolic' in risk_personality.personality_type %}metabolic-sensitive{% elif 'Rapid' in risk_personality.personality_type %}rapid-accelerator{% else %}reversible-risk{% endif %}">
+                <div class="personality-type">{{ risk_personality.personality_type }}</div>
+                <div class="personality-description">{{ risk_personality.description }}</div>
+
+                <div class="personality-profile">
+                    <div class="personality-profile-item">
+                        <div class="profile-label">Risk Profile Type</div>
+                        <div class="profile-value">{{ risk_personality.personality_type }}</div>
+                    </div>
+                    <div class="personality-profile-item">
+                        <div class="profile-label">Lifestyle Score</div>
+                        <div class="profile-value">{{ risk_personality.lifestyle_score }}/10</div>
+                    </div>
+                    <div class="personality-profile-item">
+                        <div class="profile-label">Metabolic Score</div>
+                        <div class="profile-value">{{ risk_personality.metabolic_score }}/10</div>
+                    </div>
+                    <div class="personality-profile-item">
+                        <div class="profile-label">Overall Risk Level</div>
+                        <div class="profile-value">{{ risk_personality.overall_risk_percent }}%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="personality-recommendations">
+                <div class="recommendations-title">Profile Insights & Recommendations:</div>
+                <div class="mb-15"><!-- Spacing element -->
+                    <strong>Key Factors:</strong> {{ risk_personality.risk_profile.key_factors|join(', ') }}<br>
+                    <strong>Risk Controllability:</strong> {{ risk_personality.risk_profile.controllability }}<br>
+                    <strong>Expected Timeline:</strong> {{ risk_personality.risk_profile.timeline }}
+                </div>
+                {% for rec in risk_personality.recommendations %}
+                <div class="recommendation-item">{{ rec }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- =============== FEATURE 6: HABIT IMPACT RANKING =============== -->
+        <div class="feature-section habit-ranking">
+            <div class="section-title">Feature 6: Habit Impact Ranking Engine</div>
+            <div class="section-description">
+                Rank your lifestyle factors based on their contribution to total health risk.
+                Academic basis: Population Attributable Risk (PAR) from epidemiological studies.
+            </div>
+
+            <div class="primary-driver">
+                <div class="driver-label">Primary Risk Driver</div>
+                <div class="driver-name">{{ habit_ranking.primary_driver }}</div>
+                <div class="driver-percent">{{ habit_ranking.primary_impact_percent }}%</div>
+                <div class="habit-subtext">of your total health risk</div>
+            </div>
+
+            <div class="habit-list">
+                {% for habit_name, habit_data in habit_ranking.ranked_habits %}
+                <div class="habit-item">
+                    <div class="habit-header">
+                        <div class="habit-name">{{ habit_name }}</div>
+                        <div class="habit-contribution">{{ habit_data.contribution_percent|round(1) }}%</div>
+                    </div>
+                    <div class="habit-bar">
+                        <div class="habit-bar-fill" data-width="{{ habit_data.contribution_percent }}"></div>
+                    </div>
+                    <div class="habit-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Severity</div>
+                            <div class="detail-value">{{ habit_data.severity }}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Reversibility</div>
+                            <div class="detail-value">{{ habit_data.reversibility }}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Timeline</div>
+                            <div class="detail-value">{{ habit_data.timeline }}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Action</div>
+                            <div class="detail-value">{{ habit_data.action }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="recommendations-box">
+                <strong class="recommendations-title">Top 3 Priority Recommendations:</strong>
+                {% for rec in habit_ranking.recommendations %}
+                <div class="recommendation-item">✓ {{ rec }}</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- =============== FEATURE 7: HEALTH DIGITAL TWIN =============== -->
+        <div class="feature-section digital-twin">
+            <div class="section-title">Feature 7: Health Digital Twin Simulation</div>
+            <div class="section-description">
+                Simulate future health outcomes under different lifestyle scenarios for 1, 3, and 5 years.
+                Academic basis: Risk extrapolation using Framingham Heart Study coefficients.
+            </div>
+
+            <div class="scenario-grid">
+                <!-- Baseline Scenario -->
+                <div class="scenario-card baseline">
+                    <div class="scenario-header">
+                        <div class="scenario-name scenario-color-red">📈 {{ health_twin.baseline.name }}</div>
+                        <div class="scenario-desc">{{ health_twin.baseline.description }}</div>
+                    </div>
+                    <div class="scenario-content">
+                        <div class="scenario-stat">
+                            <div class="stat-label">Annual Change</div>
+                            <div class="stat-value scenario-color-red">+{{ health_twin.baseline.annual_change }}%/yr</div>
+                        </div>
+                    </div>
+
+                    <div class="scenario-projection">
+                        <div class="projection-year">📅 Year 1</div>
+                        <div class="projection-risks">
+                            <div class="risk-value">
+                                <div class="risk-type">Diabetes</div>
+                                <div class="risk-pct">{{ health_twin.baseline.year_1.diabetes_risk }}%</div>
+                            </div>
+                            <div class="risk-value">
+                                <div class="risk-type">Heart Disease</div>
+                                <div class="risk-pct">{{ health_twin.baseline.year_1.heart_risk }}%</div>
+                            </div>
+                        </div>
+                        <div class="scenario-overall">
+                            Overall: {{ health_twin.baseline.year_1.overall_risk }}%
+                        </div>
+                    </div>
+
+                    <div class="scenario-projection">
+                        <div class="projection-year">📅 Year 3</div>
+                        <div class="projection-risks">
+                            <div class="risk-value">
+                                <div class="risk-type">Diabetes</div>
+                                <div class="risk-pct">{{ health_twin.baseline.year_3.diabetes_risk }}%</div>
+                            </div>
+                            <div class="risk-value">
+                                <div class="risk-type">Heart Disease</div>
+                                <div class="risk-pct">{{ health_twin.baseline.year_3.heart_risk }}%</div>
+                            </div>
+                        </div>
+                        <div class="scenario-overall">
+                            Overall: {{ health_twin.baseline.year_3.overall_risk }}%
+                        </div>
+                    </div>
+
+                    <div class="scenario-projection">
+                        <div class="projection-year">📅 Year 5</div>
+                        <div class="projection-risks">
+                            <div class="risk-value">
+                                <div class="risk-type">Diabetes</div>
+                                <div class="risk-pct">{{ health_twin.baseline.year_5.diabetes_risk }}%</div>
+                            </div>
+                            <div class="risk-value">
+                                <div class="risk-type">Heart Disease</div>
+                                <div class="risk-pct">{{ health_twin.baseline.year_5.heart_risk }}%</div>
+                            </div>
+                        </div>
+                        <div class="scenario-overall">
+                            Overall: {{ health_twin.baseline.year_5.overall_risk }}%
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Improved Scenario -->
+                <div class="scenario-card improved">
+                    <div class="scenario-header">
+                        <div class="scenario-name scenario-color-orange">🎯 {{ health_twin.improved.name }}</div>
+                        <div class="scenario-desc">{{ health_twin.improved.description }}</div>
+                    </div>
+                    <div class="scenario-content">
+                        <div class="scenario-stat">
+                            <div class="stat-label">Annual Change</div>
+                            <div class="stat-value scenario-color-orange">{{ health_twin.improved.annual_change|round(1) }}%/yr</div>
+                        </div>
+                    </div>
+
+                    {% if health_twin.improved.changes %}
+                    <div class="scenario-changes">
+                        <strong>Key Changes:</strong><br>
+                        {% for change in health_twin.improved.changes %}
+                        • {{ change }}<br>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="scenario-projection">
+                        <div class="projection-year">📅 Year 1</div>
+                        <div class="projection-risks">
+                            <div class="risk-value">
+                                <div class="risk-type">Diabetes</div>
+                                <div class="risk-pct">{{ health_twin.improved.year_1.diabetes_risk }}%</div>
+                            </div>
+                            <div class="risk-value">
+                                <div class="risk-type">Heart Disease</div>
+                                <div class="risk-pct">{{ health_twin.improved.year_1.heart_risk }}%</div>
+                            </div>
+                        </div>
+                        <div class="scenario-overall">
+                            Overall: {{ health_twin.improved.year_1.overall_risk }}%
+                        </div>
+                    </div>
+
+                    <div class="scenario-projection">
+                        <div class="projection-year">📅 Year 3</div>
+                        <div class="projection-risks">
+                            <div class="risk-value">
+                                <div class="risk-type">Diabetes</div>
+                                <div class="risk-pct">{{ health_twin.improved.year_3.diabetes_risk }}%</div>
+                            </div>
+                            <div class="risk-value">
+                                <div class="risk-type">Heart Disease</div>
+                                <div class="risk-pct">{{ health_twin.improved.year_3.heart_risk }}%</div>
+                            </div>
+                        </div>
+                        <div class="scenario-overall">
+                            Overall: {{ health_twin.improved.year_3.overall_risk }}%
+                        </div>
+                    </div>
+
+                    <div class="scenario-projection">
+                        <div class="projection-year">📅 Year 5</div>
+                        <div class="projection-risks">
+                            <div class="risk-value">
+                                <div class="risk-type">Diabetes</div>
+                                <div class="risk-pct">{{ health_twin.improved.year_5.diabetes_risk }}%</div>
+                            </div>
+                            <div class="risk-value">
+                                <div class="risk-type">Heart Disease</div>
+                                <div class="risk-pct">{{ health_twin.improved.year_5.heart_risk }}%</div>
+                            </div>
+                        </div>
+                        <div class="scenario-overall">
+                            Overall: {{ health_twin.improved.year_5.overall_risk }}%
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Optimized Scenario -->
+                <div class="scenario-card optimized">
+                    <div class="scenario-header">
+                        <div class="scenario-name scenario-color-green">⭐ {{ health_twin.optimized.name }}</div>
+                        <div class="scenario-desc">{{ health_twin.optimized.description }}</div>
+                    </div>
+                    <div class="scenario-content">
+                        <div class="scenario-stat">
+                            <div class="stat-label">Annual Change</div>
+                            <div class="stat-value scenario-color-green">{{ health_twin.optimized.annual_change|round(1) }}%/yr</div>
+                        </div>
+                    </div>
+
+                    {% if health_twin.optimized.changes %}
+                    <div class="scenario-changes">
+                        <strong>Key Changes:</strong><br>
+                        {% for change in health_twin.optimized.changes %}
+                        • {{ change }}<br>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <div class="scenario-projection">
+                        <div class="projection-year">📅 Year 1</div>
+                        <div class="projection-risks">
+                            <div class="risk-value">
+                                <div class="risk-type">Diabetes</div>
+                                <div class="risk-pct">{{ health_twin.optimized.year_1.diabetes_risk }}%</div>
+                            </div>
+                            <div class="risk-value">
+                                <div class="risk-type">Heart Disease</div>
+                                <div class="risk-pct">{{ health_twin.optimized.year_1.heart_risk }}%</div>
+                            </div>
+                        </div>
+                        <div class="scenario-overall">
+                            Overall: {{ health_twin.optimized.year_1.overall_risk }}%
+                        </div>
+                    </div>
+
+                    <div class="scenario-projection">
+                        <div class="projection-year">📅 Year 3</div>
+                        <div class="projection-risks">
+                            <div class="risk-value">
+                                <div class="risk-type">Diabetes</div>
+                                <div class="risk-pct">{{ health_twin.optimized.year_3.diabetes_risk }}%</div>
+                            </div>
+                            <div class="risk-value">
+                                <div class="risk-type">Heart Disease</div>
+                                <div class="risk-pct">{{ health_twin.optimized.year_3.heart_risk }}%</div>
+                            </div>
+                        </div>
+                        <div class="scenario-overall">
+                            Overall: {{ health_twin.optimized.year_3.overall_risk }}%
+                        </div>
+                    </div>
+
+                    <div class="scenario-projection">
+                        <div class="projection-year">📅 Year 5</div>
+                        <div class="projection-risks">
+                            <div class="risk-value">
+                                <div class="risk-type">Diabetes</div>
+                                <div class="risk-pct">{{ health_twin.optimized.year_5.diabetes_risk }}%</div>
+                            </div>
+                            <div class="risk-value">
+                                <div class="risk-type">Heart Disease</div>
+                                <div class="risk-pct">{{ health_twin.optimized.year_5.heart_risk }}%</div>
+                            </div>
+                        </div>
+                        <div class="scenario-overall">
+                            Overall: {{ health_twin.optimized.year_5.overall_risk }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Scenario Comparison -->
+            <div class="comparison-summary">
+                <div class="comparison-title">5-Year Potential Risk Reduction</div>
+                <div class="comparison-grid">
+                    <div class="comparison-item">
+                        <div class="comparison-label">Improved Scenario</div>
+                        <div class="comparison-value">-{{ health_twin.potential_risk_reduction_improved_5yr }}%</div>
+                    </div>
+                    <div class="comparison-item">
+                        <div class="comparison-label">Optimized Scenario</div>
+                        <div class="comparison-value">-{{ health_twin.potential_risk_reduction_optimized_5yr }}%</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation & Footer -->
+        <div class="nav-buttons">
+            <a href="/features" class="btn btn-primary">Back to Health Intelligence Dashboard</a>
+            <a href="/" class="btn btn-secondary">New Prediction</a>
+        </div>
+
+        <div class="analytics-footer">
+            <p><strong>Scientific Basis:</strong> Health Age (Klemera-Doubal), Risk Acceleration (Framingham), 
+            Reversibility (Cardiovascular Risk Studies), Critical Thresholds (ACC/AHA Guidelines), 
+            Personality (INTERHEART Study), Habit Impact (Population Attributable Risk)</p>
+            <p><strong>Disclaimer:</strong> This system provides educational health information only. 
+            It is NOT a substitute for professional medical diagnosis, treatment, or advice. 
+            Always consult qualified healthcare professionals for medical decisions.</p>
+            <p>Advanced Health Analytics System v1.0 | SafePulse Prediction Model</p>
+        </div>
+    </div>
+
+    <script>
+        // Handle data-width attributes for habit bars
+        document.addEventListener('DOMContentLoaded', function() {
+            const habitBars = document.querySelectorAll('[data-width]');
+            habitBars.forEach(bar => {
+                const width = bar.getAttribute('data-width');
+                bar.style.width = width + '%';
+            });
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+

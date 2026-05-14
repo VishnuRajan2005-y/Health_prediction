@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Summary - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        @media print { .no-print { display: none; } body { background: #fff; } }
+    </style>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="container">
+        <div class="no-print">
+            <h1>Doctor Summary (PDF Ready)</h1>
+            <p>Generated at: {{ summary.generated_at }}</p>
+            <button type="button" onclick="window.print()">Print / Save as PDF</button>
+            <p><a href="/">Back to Home</a></p>
+        </div>
+
+        <h3>Patient Snapshot</h3>
+        <p><b>Name:</b> {{ summary.user_name }}</p>
+        <p><b>Email:</b> {{ summary.user_email }}</p>
+        <p><b>Age:</b> {{ summary.age }} | <b>BMI:</b> {{ summary.bmi }} | <b>BP:</b> {{ summary.bp }} | <b>Glucose:</b> {{ summary.glucose }}</p>
+        <p><b>Diabetes Risk:</b> {{ summary.diabetes_risk }} | <b>Heart Risk:</b> {{ summary.heart_risk }} | <b>Overall Risk:</b> {{ summary.overall_risk }}</p>
+        <p><b>Trend Delta vs Previous:</b> {{ (summary.trend_delta ~ '%') if summary.trend_delta is not none else 'N/A' }}</p>
+
+        <h3>Care Plan Adherence</h3>
+        <p><b>Total:</b> {{ summary.care_stats.total }} | <b>Completed:</b> {{ summary.care_stats.completed }} | <b>Missed:</b> {{ summary.care_stats.missed }} | <b>Pending:</b> {{ summary.care_stats.pending }} | <b>Adherence:</b> {{ summary.care_stats.adherence }}%</p>
+
+        <h3>Current Plan Tasks</h3>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Task</th>
+                    <th>Category</th>
+                    <th>Frequency</th>
+                    <th>Due Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in summary.tasks %}
+                <tr>
+                    <td>{{ task.title }}</td>
+                    <td>{{ task.category }}</td>
+                    <td>{{ task.frequency }}</td>
+                    <td>{{ task.due_date }}</td>
+                    <td>{{ task.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <h3>Recent Risk Trend</h3>
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Diabetes Risk</th>
+                    <th>Heart Risk</th>
+                    <th>Overall Risk</th>
+                    <th>Generated At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in summary.history_items %}
+                <tr>
+                    <td>{{ item.age }}</td>
+                    <td>{{ item.gender }}</td>
+                    <td>{{ item.diabetes_risk }}</td>
+                    <td>{{ item.heart_risk }}</td>
+                    <td>{{ item.overall_risk }}</td>
+                    <td>{{ item.generated_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
+
+
+

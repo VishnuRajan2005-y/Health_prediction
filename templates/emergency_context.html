@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Emergency Context - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="container">
+        <h1>
+            
+                    <span class="brand-lockup">
+                    <img class="brand-logo" src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                    <span class="brand-name">SafePulse</span>
+            </span>
+        </h1>
+        <p class="auth-subtitle subheading-left">Emergency Context</p>
+        <p>Prepared summary for faster emergency communication.</p>
+
+        <div class="context-grid">
+            <div class="context-card">
+                <h3>Profile Snapshot</h3>
+                <p><strong>Name:</strong> {{ user_name }}</p>
+                <p><strong>Phone:</strong> {{ user_phone }}</p>
+                <p><strong>Gmail:</strong> {{ user_email }}</p>
+                <p><strong>Generated At:</strong> {{ generated_at }}</p>
+            </div>
+
+            <div class="context-card">
+                <h3>Health Snapshot</h3>
+                <p><strong>Age:</strong> {{ age }}</p>
+                <p><strong>BMI:</strong> {{ bmi }}</p>
+                <p><strong>BP:</strong> {{ bp }}</p>
+                <p><strong>Glucose:</strong> {{ glucose }}</p>
+                <p><strong>Diabetes Risk:</strong> {{ diabetes_risk }}</p>
+                <p><strong>Heart Risk:</strong> {{ heart_risk }}</p>
+                <p><strong>Overall Risk:</strong> {{ overall_risk }}</p>
+            </div>
+        </div>
+
+        <div class="context-priority priority-{{ priority|lower }}">
+            <strong>Priority: {{ priority }}</strong>
+            <p>{{ priority_note }}</p>
+        </div>
+
+        <div class="context-card">
+            <h3>Share-Ready Emergency Summary</h3>
+            <textarea id="shareText" class="context-text" readonly>{{ share_text }}</textarea>
+            <div class="context-actions">
+                <button type="button" id="copyContextBtn" class="context-btn">Copy Pack</button>
+                <a class="context-btn context-call" href="tel:112">Call 112</a>
+                <a class="context-btn context-map" target="_blank" rel="noopener" href="https://www.google.com/maps/search/hospitals+near+me">Nearby Hospitals</a>
+            </div>
+        </div>
+
+        <div class="context-card">
+            <h3>WhatsApp Sharing &#x1F4AC;</h3>
+            <p>Add or edit numbers, then chat and share this emergency context directly.</p>
+            <form method="POST" class="contact-form">
+                <div class="contact-grid">
+                    <div>
+                        <label class="contact-label">Doctor Number</label>
+                        <input id="doctorNumberInput" class="contact-input" type="text" name="doctor_number" value="{{ doctor_number }}" placeholder="e.g. 919876543210">
+                    </div>
+                    <div>
+                        <label class="contact-label">Friend Number</label>
+                        <input id="friendNumberInput" class="contact-input" type="text" name="friend_number" value="{{ friend_number }}" placeholder="e.g. 919876543210">
+                    </div>
+                </div>
+                <button type="submit" class="context-btn">Save / Edit Numbers</button>
+            </form>
+
+            <div class="context-actions stack-top-12">
+                <button type="button" id="chatDoctorBtn" class="context-btn wa-share-btn">WhatsApp Doctor</button>
+                <button type="button" id="chatFriendBtn" class="context-btn wa-share-btn">WhatsApp Friend</button>
+            </div>
+            <p class="wa-note">Use full number with country code, e.g. <code>919656983359</code>.</p>
+        </div>
+
+        <p><a href="/emergency" class="back-home-link">Back to Emergency Page</a></p>
+    </div>
+
+    <script>
+        const copyContextBtn = document.getElementById("copyContextBtn");
+        const shareText = document.getElementById("shareText");
+        const chatDoctorBtn = document.getElementById("chatDoctorBtn");
+        const chatFriendBtn = document.getElementById("chatFriendBtn");
+        const doctorInput = document.getElementById("doctorNumberInput");
+        const friendInput = document.getElementById("friendNumberInput");
+        const draftPrefix = "safepulse_emergency_contacts_";
+        const doctorDraftKey = `${draftPrefix}doctor`;
+        const friendDraftKey = `${draftPrefix}friend`;
+
+        function restoreContactDrafts() {
+            const doctorDraft = localStorage.getItem(doctorDraftKey);
+            const friendDraft = localStorage.getItem(friendDraftKey);
+            if (doctorDraft && !doctorInput.value.trim()) doctorInput.value = doctorDraft;
+            if (friendDraft && !friendInput.value.trim()) friendInput.value = friendDraft;
+        }
+
+        function persistDrafts() {
+            localStorage.setItem(doctorDraftKey, doctorInput.value || "");
+            localStorage.setItem(friendDraftKey, friendInput.value || "");
+        }
+
+        restoreContactDrafts();
+        doctorInput.addEventListener("input", persistDrafts);
+        friendInput.addEventListener("input", persistDrafts);
+
+        copyContextBtn.addEventListener("click", async function () {
+            try {
+                await navigator.clipboard.writeText(shareText.value);
+                alert("Emergency context pack copied.");
+            } catch (e) {
+                shareText.select();
+                document.execCommand("copy");
+                alert("Emergency context pack copied.");
+            }
+        });
+
+        function cleanPhone(phone) {
+            return String(phone || "").replace(/[^0-9]/g, "");
+        }
+
+        function openWhatsApp(number) {
+            const cleaned = cleanPhone(number);
+            if (!cleaned) {
+                alert("Please add the number first, then try again.");
+                return;
+            }
+            const text = encodeURIComponent(shareText.value);
+            const url = `https://wa.me/${cleaned}?text=${text}`;
+            window.open(url, "_blank");
+        }
+
+        chatDoctorBtn.addEventListener("click", function () {
+            openWhatsApp(doctorInput.value);
+        });
+
+        chatFriendBtn.addEventListener("click", function () {
+            openWhatsApp(friendInput.value);
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - SafePulse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+<div class="auth-card">
+    <h2 class="auth-title">Verify Email</h2>
+    {% if pending %}
+    <p class="auth-subtitle">Email: {{ pending.email }}</p>
+    {% if pending.message %}
+    <p class="auth-switch">{{ pending.message }}</p>
+    {% endif %}
+    {% if pending.show_code and pending.code %}
+    <p class="auth-switch">Verification code: <strong>{{ pending.code }}</strong></p>
+    {% endif %}
+    {% endif %}
+
+    {% if pending and pending.show_code %}
+    <form method="POST" class="auth-form">
+        <input type="text" name="code" placeholder="Enter 6-digit code" maxlength="6" required aria-label="Verification code">
+        <button type="submit">Verify</button>
+    </form>
+    {% endif %}
+
+    {% if success %}<p class="success">{{ success }}</p>{% endif %}
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+    <p class="auth-switch"><a href="/login">Back to Login</a></p>
+</div>
+</body>
+</html>
+
+
+

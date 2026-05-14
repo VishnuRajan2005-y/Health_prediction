@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SafePulse</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="auth-page hospital-auth" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top">
+            <div class="portal-brand">
+    <div class="portal-logo">
+        <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+    </div>
+    <div class="portal-title">
+        <span class="portal-name">SafePulse</span>
+        <span class="portal-tagline">Advanced Health Risk Intelligence Portal</span>
+    </div>
+</div>
+            <a class="portal-back" href="/">Back to Start</a>
+        </header>
+
+        <main class="portal-main">
+            <section class="portal-card">
+                <div class="portal-card-header">
+                    <h1>Sign In</h1>
+                    <p>Access your health records and risk assessments.</p>
+                </div>
+
+                <div class="portal-google">
+                    <a class="auth-google-btn hospital" href="/auth/google" aria-label="Sign in with Google">
+                        <svg class="google-icon" viewBox="0 0 48 48" aria-hidden="true">
+                            <path fill="#EA4335" d="M24 9.5c3.54 0 6.26 1.53 7.7 2.82l5.25-5.25C33.84 4.2 29.38 2.5 24 2.5 14.82 2.5 6.93 7.77 3.1 15.4l6.35 4.93C11.08 13.9 17.07 9.5 24 9.5z"/>
+                            <path fill="#4285F4" d="M46.5 24.5c0-1.66-.15-3.26-.43-4.8H24v9.1h12.64c-.55 2.95-2.21 5.44-4.7 7.12l7.15 5.54c4.19-3.86 6.41-9.55 6.41-16.96z"/>
+                            <path fill="#FBBC05" d="M9.45 28.3c-.48-1.42-.76-2.93-.76-4.5s.28-3.08.76-4.5l-6.35-4.93C1.36 17.02.5 20.43.5 23.8c0 3.37.86 6.78 2.6 9.43l6.35-4.93z"/>
+                            <path fill="#34A853" d="M24 45.5c5.38 0 9.9-1.78 13.2-4.84l-7.15-5.54c-2 1.35-4.56 2.14-6.05 2.14-6.93 0-12.92-4.4-14.55-10.33l-6.35 4.93C6.93 40.23 14.82 45.5 24 45.5z"/>
+                        </svg>
+                        <span>Continue with Google Account</span>
+                    </a>
+                </div>
+
+                <div class="portal-google">
+                    <a class="auth-google-btn hospital auth-create-btn" href="/register" aria-label="Create new account">
+                        <span>Create New Account</span>
+                    </a>
+                </div>
+
+                <div class="auth-divider hospital"><span>or sign in with credentials</span></div>
+
+                <form method="POST" class="auth-form hospital" id="loginForm" novalidate>
+                    <label for="loginEmail">Registered Email / Patient ID</label>
+                    <input id="loginEmail" type="email" name="email" placeholder="you@email.com" aria-label="Email" value="{{ form_data.email if form_data else '' }}" required>
+                    <div class="field-error" id="loginEmailError"></div>
+                    <label for="loginPassword">Password</label>
+                    <input id="loginPassword" type="password" name="password" placeholder="********" aria-label="Password" required>
+                    <div class="field-error" id="loginPasswordError"></div>
+                    <button class="portal-submit" type="submit">Sign In to Portal</button>
+                </form>
+                <p class="auth-switch hospital"><a href="/forgot_password">Forgot password?</a></p>
+
+                <div class="portal-footer"></div>
+
+                {% if error %}
+                    <p class="error">{{ error }}</p>
+                {% endif %}
+            </section>
+        </main>
+    </div>
+</body>
+<script>
+    const loginForm = document.getElementById("loginForm");
+    const loginEmail = document.getElementById("loginEmail");
+    const loginPassword = document.getElementById("loginPassword");
+
+    function setLoginError(input, errorId, message) {
+        const err = document.getElementById(errorId);
+        err.textContent = message || "";
+        if (message) input.classList.add("input-invalid");
+        else input.classList.remove("input-invalid");
+    }
+
+    function validEmail(value) {
+        return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(value);
+    }
+
+    function validateLoginEmail() {
+        if (!validEmail(loginEmail.value.trim())) return "Enter a valid email address.";
+        return "";
+    }
+
+    function validateLoginPassword() {
+        if (!loginPassword.value) return "Password is required.";
+        return "";
+    }
+
+    loginEmail.addEventListener("input", () => setLoginError(loginEmail, "loginEmailError", validateLoginEmail()));
+    loginPassword.addEventListener("input", () => setLoginError(loginPassword, "loginPasswordError", validateLoginPassword()));
+
+    loginForm.addEventListener("submit", function (e) {
+        const em = validateLoginEmail();
+        const pw = validateLoginPassword();
+        setLoginError(loginEmail, "loginEmailError", em);
+        setLoginError(loginPassword, "loginPasswordError", pw);
+        if (em || pw) e.preventDefault();
+    });
+</script>
+</html>
+
+
+
+
+
+
+

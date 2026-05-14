@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="hospital-app" data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="portal-shell">
+        <header class="portal-top app">
+            <div class="portal-brand">
+                <div class="portal-logo">
+                    <img src="{{ url_for('static', filename='safepulse-logo.svg') }}" alt="SafePulse logo">
+                </div>
+                <div class="portal-title">
+                    <span class="portal-name">SafePulse</span>
+                    <span class="portal-tagline">Health Chat Assistant</span>
+                </div>
+            </div>
+            <div class="portal-actions">
+                <a class="portal-pill" href="/home">Go Back Home</a>
+            </div>
+            <div class="profile-wrapper">
+                <div class="profile-actions">
+                    <button id="profileToggle" class="profile-icon" data-profile-toggle="1" title="Open profile menu" type="button">
+                        {{ (user_name.strip()[:1])|upper if user_name and user_name.strip() else '' }}
+                    </button>
+                </div>
+                <div id="profileMenu" class="profile-menu">
+                    <div class="profile-title">{{ user_name }}</div>
+                    <div class="profile-links">
+                        <a href="/edit_profile">Profile</a>
+                        <a href="/settings">Settings</a>
+                        <a href="/logout">Logout</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="portal-main">
+            <div class="portal-card portal-card-wide chat-shell">
+                <div class="chat-summary">
+                    <span class="section-badge chat-badge">CHAT</span>
+                    <h3>Latest Prediction Summary</h3>
+                    {% if latest_summary %}
+                    <ul>
+                        <li><b>Age:</b> {{ latest_summary.age }}</li>
+                        <li><b>Gender:</b> {{ latest_summary.gender }}</li>
+                        <li><b>BMI:</b> {{ latest_summary.bmi }}</li>
+                        <li><b>BP:</b> {{ latest_summary.bp }}</li>
+                        <li><b>Glucose:</b> {{ latest_summary.glucose }}</li>
+                        <li><b>Activity:</b> {{ latest_summary.activity }}</li>
+                        <li><b>Smoking:</b> {{ latest_summary.smoking }}</li>
+                        <li><b>Alcohol:</b> {{ latest_summary.alcohol }}</li>
+                        <li><b>Diabetes Risk:</b> {{ latest_summary.diabetes_risk_pct }}%</li>
+                        <li><b>Heart Risk:</b> {{ latest_summary.heart_risk_pct }}%</li>
+                        <li><b>Overall Risk:</b> {{ latest_summary.overall_risk_pct }}%</li>
+                        <li><b>Generated:</b> {{ latest_summary.generated_at }}</li>
+                    </ul>
+                    {% else %}
+                    <p>No prediction data yet. Run a prediction to enable personalized chat.</p>
+                    {% endif %}
+                </div>
+
+                <div class="chat-panel">
+                    <div id="chatMessages" class="chat-messages"></div>
+                    <form id="chatForm" class="chat-input-row">
+                        <input id="chatInput" type="text" placeholder="Ask about your health risks, habits, or next steps..." autocomplete="off">
+                        <button type="submit">Send</button>
+                    </form>
+                    <div id="chatError" class="chat-error"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const profileToggles = document.querySelectorAll("[data-profile-toggle]");
+        const profileMenu = document.getElementById("profileMenu");
+
+        function positionProfileMenu() {
+            if (!profileMenu) return;
+            const toggle = document.querySelector('[data-profile-toggle]');
+            if (!toggle) return;
+            const rect = toggle.getBoundingClientRect();
+            const menuRect = profileMenu.getBoundingClientRect();
+            let top = rect.bottom + 8;
+            let left = rect.right - menuRect.width;
+            if (left < 8) left = 8;
+            if (left + menuRect.width > window.innerWidth - 8) left = window.innerWidth - menuRect.width - 8;
+            if (top + menuRect.height > window.innerHeight - 8) top = window.innerHeight - menuRect.height - 8;
+            if (top < 8) top = 8;
+            profileMenu.style.position = 'fixed';
+            profileMenu.style.top = `${top}px`;
+            profileMenu.style.left = `${left}px`;
+        }
+        profileToggles.forEach((btn) => {
+            btn.addEventListener("click", function () {
+                profileMenu.classList.toggle("open");
+                if (profileMenu.classList.contains("open")) {
+                    positionProfileMenu();
+                }
+            });
+        });
+        window.addEventListener("resize", function () {
+            if (profileMenu && profileMenu.classList.contains("open")) {
+                positionProfileMenu();
+            }
+        });
+
+        document.addEventListener("click", function (event) {
+            if (!event.target.closest(".profile-wrapper")) {
+                profileMenu.classList.remove("open");
+            }
+        });
+
+        const chatForm = document.getElementById("chatForm");
+        const chatInput = document.getElementById("chatInput");
+        const chatMessages = document.getElementById("chatMessages");
+        const chatError = document.getElementById("chatError");
+
+        function appendMessage(role, text) {
+            const div = document.createElement("div");
+            div.className = role === "user" ? "chat-bubble user" : "chat-bubble bot";
+            div.textContent = text;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        chatForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+            chatError.textContent = "";
+            const text = (chatInput.value || "").trim();
+            if (!text) return;
+            appendMessage("user", text);
+            chatInput.value = "";
+
+            try {
+                const resp = await fetch("/chat/message", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: text })
+                });
+                const data = await resp.json();
+                if (!resp.ok || !data.ok) {
+                    const detail = data.detail ? ` (${data.detail})` : "";
+                    chatError.textContent = (data.message || "Chat error.") + detail;
+                    return;
+                }
+                appendMessage("bot", data.reply);
+            } catch (err) {
+                chatError.textContent = "Unable to reach chat service.";
+            }
+        });
+    </script>
+</body>
+</html>

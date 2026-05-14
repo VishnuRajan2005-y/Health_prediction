@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="container">
+        <h1>SafePulse Prediction Results</h1>
+        <p>Your health prediction summery</p>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-main">
+
+        <hr>
+        <p>User Health Data:</p>
+        <p><b>Age:</b> {{age}}</p>
+        <p><b>Gender:</b> {{gender}}</p>
+        <p><b>BMI:</b> {{bmi}}</p>
+        <p><b>Blood Pressure:</b> {{bp}}</p>
+        <p><b>Glucose Level:</b> {{glucose}}</p>
+        <p><b>Physical Activity:</b> {{activity}}</p>
+        <p><b>Smoking Status:</b> {{smoking}}</p>
+        <p><b>Alcohol Intake:</b> {{alcohol}}</p>
+
+        <hr>
+
+        <p><b>Prediction Result</b></p>
+
+
+        <p><b>Diabetes Risk:</b>{{diabetes_risk}}</p>
+        <p><b>Heart Disease Risk:</b>{{heart_risk}}</p>
+        <p><b>Overall Risk:</b>{{overall_risk}}</p>
+
+        <hr>
+        {% if red_flag %}
+        <p class="error"><b>Red-Flag Escalation:</b> {{ red_flag_message }} <a href="/emergency_context">Open Emergency Context</a></p>
+        {% endif %}
+
+        {% if explainability_items %}
+        <h3>Why this risk?</h3>
+        <ul>
+            {% for item in explainability_items %}
+            <li>{{ item }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if guest_mode %}
+        <p class="disclaimer">Guest mode: Sign in to save your history, care plan tasks, and exports.</p>
+        {% endif %}
+        <h3>AI What-if Simulator</h3>
+        <p>Change one or more habits and estimate your new risk instantly.</p>
+        <form method="POST" action="/what_if">
+            <p>
+                <label for="whatIfActivity">Physical Activity</label><br>
+                <select id="whatIfActivity" name="activity">
+                    <option value="Low" {% if what_if_input and what_if_input.activity == "Low" %}selected{% endif %}>Low</option>
+                    <option value="Moderate" {% if not what_if_input or what_if_input.activity == "Moderate" %}selected{% endif %}>Moderate</option>
+                    <option value="High" {% if what_if_input and what_if_input.activity == "High" %}selected{% endif %}>High</option>
+                </select>
+            </p>
+            <p>
+                <label for="whatIfSmoking">Smoking</label><br>
+                <select id="whatIfSmoking" name="smoking">
+                    <option value="Current" {% if what_if_input and what_if_input.smoking == "Current" %}selected{% endif %}>Current</option>
+                    <option value="Former" {% if what_if_input and what_if_input.smoking == "Former" %}selected{% endif %}>Former</option>
+                    <option value="Never" {% if not what_if_input or what_if_input.smoking == "Never" %}selected{% endif %}>Never</option>
+                </select>
+            </p>
+            <p>
+                <label for="whatIfAlcohol">Alcohol</label><br>
+                <select id="whatIfAlcohol" name="alcohol">
+                    <option value="Regular" {% if what_if_input and what_if_input.alcohol == "Regular" %}selected{% endif %}>Regular</option>
+                    <option value="Occasional" {% if what_if_input and what_if_input.alcohol == "Occasional" %}selected{% endif %}>Occasional</option>
+                    <option value="Never" {% if not what_if_input or what_if_input.alcohol == "Never" %}selected{% endif %}>Never</option>
+                </select>
+            </p>
+            <p><button type="submit">Run What-if</button></p>
+        </form>
+        {% if what_if_rankings %}
+        <h3>Top Impact Actions</h3>
+        <ul>
+            {% for item in what_if_rankings %}
+            <li><b>{{ item.action }}</b> - New overall {{ item.new_overall_pct }}% (improvement {{ item.improvement_pct }}%)</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <br>
+        {% if not guest_mode %}
+        <p><a href="/advanced_analytics">View Advanced Health Analytics</a> | <a href="/features">Health Intelligence Dashboard</a></p>
+        <p><a href="/doctor_summary/csv">Export Doctor Summary CSV</a> | <a href="/doctor_summary/pdf">Export Doctor Summary PDF</a></p>
+        {% endif %}
+        <form action="{% if guest_mode %}/start{% else %}/{% endif %}" method="GET">
+            <button type="submit" title="{% if guest_mode %}Return to the welcome page{% else %}Go back to the input form{% endif %}">
+                {% if guest_mode %}Back to Start Page{% else %}Back to Input Form{% endif %}
+            </button>
+        </form>
+            </div>
+
+            <aside class="dashboard-side">
+                {% if what_if_result %}
+                <div class="dashboard-summary">
+                    <h3>What-if Change Summary</h3>
+                    <p><b>Baseline Overall:</b> {{ what_if_result.baseline_overall_pct }}%</p>
+                    <p><b>Simulated Overall:</b> {{ what_if_result.new_overall_pct }}%</p>
+                    <p><b>Change:</b> {{ what_if_result.change_pct }}%</p>
+                    <p><b>Note:</b> {{ what_if_result.note }}</p>
+                </div>
+                {% endif %}
+            </aside>
+        </div>
+    </div>
+
+
+    <div>
+
+    </div>
+    
+</body>
+</html>
+
+
+

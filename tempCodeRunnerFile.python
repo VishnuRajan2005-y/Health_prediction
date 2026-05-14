@@ -1,0 +1,17 @@
+'''import turtle
+t=turtle.Turtle()
+for i in range(6):
+    t.forward(100)
+    t.right(60) '''
+    
+class parent:
+    def show(self):
+        print("Parent class")
+        
+class child(parent):
+    def display(self):
+        print("Chiild Class")
+c = child()
+c.show()
+c.display()
+    

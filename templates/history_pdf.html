@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" data-text-size="{{ current_text_size }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>History Export - SafePulse</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        @media print { .no-print { display: none; } body { background: #fff; } }
+    </style>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body data-theme="{{ current_theme }}" data-text-size="{{ current_text_size }}">
+    <div class="container">
+        <div class="no-print">
+            <h1>History Export (PDF Ready)</h1>
+            <p>Generated at: {{ generated_at }}</p>
+            <button type="button" onclick="window.print()">Print / Save as PDF</button>
+            <p><a href="/history">Back to History</a></p>
+        </div>
+
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Age</th><th>Gender</th><th>Diabetes Risk</th><th>Heart Risk</th><th>Overall Risk</th><th>Generated At</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in history_items %}
+                <tr>
+                    <td>{{ item.age }}</td>
+                    <td>{{ item.gender }}</td>
+                    <td>{{ item.diabetes_risk }}</td>
+                    <td>{{ item.heart_risk }}</td>
+                    <td>{{ item.overall_risk }}</td>
+                    <td>{{ item.generated_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
+
+
+
